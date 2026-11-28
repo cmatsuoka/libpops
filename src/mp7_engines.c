@@ -85,6 +85,13 @@ void mp7_quijada_next_thresholds(int32_t *low, int32_t *high, uint32_t *prng)
 #define GUIRO_TICK_IN_Q16       65536  /* 1.00, the strike's chain input level */
 #define GUIRO_SCRAPE_LP_SHIFT 1
 
+/* Output trim. The scratch is built from one-sample impulse-like teeth, so
+ * the resonators pass only a small fraction of the excitation and the raw
+ * voice peaks around a fifth of full scale, well below the sine voices. The
+ * trim lifts it to the same range as the other voices so the panel's 0.5
+ * Additional Volume fader no longer buries it in a mix. */
+#define GUIRO_OUT_GAIN_Q16    (4 * 65536)  /* 4.0, about +12 dB */
+
 /* Phase increment for a frequency in Hz. */
 void pops_osc_set_freq(struct pops_osc *osc, uint32_t freq_hz, uint32_t sample_rate)
 {
@@ -504,7 +511,7 @@ static int64_t engine_guiro(struct mp7_voice *voice)
         voice->active = 0;
         return 0;
     }
-    return pops_mul_q30_q31(amp, body);
+    return pops_mul_q31_gain(pops_mul_q30_q31(amp, body), GUIRO_OUT_GAIN_Q16);
 }
 
 static int64_t engine_quijada(struct mp7_voice *voice)
