@@ -217,12 +217,13 @@ struct mp7_user_slot {
  * the two Cymbals, whose high-pass the extended build exposes. The voice
  * table below uses the same names, so the table and the defaults cannot
  * drift apart. */
-#define MP7_SNARE1_BANDPASS_HZ 5500u
-#define MP7_SNARE2_BANDPASS_HZ 5500u
+#define MP7_SNARE1_BANDPASS_HZ 3626u
+#define MP7_SNARE2_BANDPASS_HZ 2400u
+#define MP7_SNARE2_HIGHPASS_HZ   900u
 #define MP7_HIHAT_BANDPASS_HZ  10000u
 #define MP7_HIHAT_HIGHPASS_HZ  1000u
-#define MP7_CYMBAL1_HIGHPASS_HZ 5500u
-#define MP7_CYMBAL2_HIGHPASS_HZ 5500u
+#define MP7_CYMBAL1_HIGHPASS_HZ 1800u
+#define MP7_CYMBAL2_HIGHPASS_HZ 1400u
 
 #ifdef LIBPOPS_EXTRA
 
@@ -243,15 +244,14 @@ struct mp7_user_slot {
  *
  * The high-pass is the low-end filter of a noise voice, ahead of its
  * band-pass. The two Cymbals are the instruments that carry it: their
- * band-pass is fixed at its factory center of 5600 Hz, so the high-pass
- * is their tone control. The ceiling is the factory corner of 5500 Hz,
- * a hundred Hz below the band-pass center, so the band-pass can never
- * end up under the high-pass and the cymbal can never be thinned past
- * the factory sound; closer to the band-pass the high-pass would gate
- * the band-pass output away. The floor is the same 2000 Hz the Hihat's
- * band-pass starts at: below it the metallic voices carry low-mid wash
- * that belongs to no metallic voice. */
-#define MP7_HIGHPASS_MIN_HZ     2000u
+ * band-pass is fixed at its factory center (6200 Hz for Cymbal 1 and
+ * 6400 Hz for Cymbal 2), so the high-pass is their tone control. The
+ * factory corners (1800 and 1400 Hz) sit well below their band-pass, so
+ * the factory voice is never gated away. The floor is the lower factory
+ * corner, so a host can restore either factory sound and fatten it
+ * further; the ceiling stays at 5500 Hz, still below both band-pass
+ * centers, so the high-pass can never reach the band-pass. */
+#define MP7_HIGHPASS_MIN_HZ     1400u
 #define MP7_HIGHPASS_MAX_HZ     5500u
 
 /* The decay multiplier range, in Q16 units (1.0 is POPS_Q16_ONE).
@@ -492,6 +492,7 @@ struct mp7_voice {
     struct pops_env amp_env;
     struct pops_env body_env;
     struct pops_env aux_env;
+    struct pops_env tail_env;
     struct pops_env short_env;
     struct pops_env long_env;
 
@@ -500,6 +501,10 @@ struct mp7_voice {
 
     int32_t tick_q30;       /* noise tone depth, from the fixed Tick value */
     int32_t level2_q16;     /* dual-tone second-oscillator level, Q16 (65536 = 1.0) */
+    int32_t tail_gain_q16;  /* slow-tail level of a noise/Quijada voice, Q16
+                             * (0 disables the tail; the two Cymbals, Snare 2
+                             * and the Quijada carry factory tails fitted to
+                             * the reference instrument recordings) */
     int32_t level_q16;      /* fixed per-voice Level, Q16 */
     int32_t pan_q16;        /* per-voice Pan, Q16 (32768 = center) */
     uint8_t balance_group;  /* enum pops_mix_group */
@@ -508,6 +513,11 @@ struct mp7_voice {
 #endif
     uint32_t prng;          /* xorshift32 state, never zero */
     int32_t last_rate;      /* Guiro rate-oscillator sign detector */
+    int32_t guiro_lp;       /* Guiro scrape noise low-pass state */
+    int32_t guiro_tick;     /* Guiro per-tooth excitation, one sample long */
+    int32_t guiro_d1;       /* Guiro strike: the tick, one sample ago */
+    int32_t knock_lp;       /* Quijada knock: the rattle's low-passed noise */
+    int32_t knock_prev;     /* Quijada knock: its previous sample, for the HP */
     int32_t prev_clock;     /* Quijada comparator history, Q30 */
     int32_t threshold_lo;   /* Quijada thresholds, Q30 */
     int32_t threshold_hi;
@@ -656,6 +666,12 @@ void mp7_voice_init_all(struct mp7_context_s *ctx);
 void mp7_voice_trigger(struct mp7_voice *voice);
 void mp7_voice_release(struct mp7_voice *voice);
 int64_t mp7_voice_process(struct mp7_voice *voice);
+
+/* The Quijada comparator's next threshold pair: the small pre-click's and
+ * the strike's thresholds, drawn with a small jitter around the phases the
+ * reference rattle shows. Used by the voice trigger to seed a hit and by
+ * the comparator to re-draw after every crossing. */
+void mp7_quijada_next_thresholds(int32_t *low, int32_t *high, uint32_t *prng);
 
 /* The effective gain of one voice, and the refresh of the cached copy in the
  * context.

@@ -1,12 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-11-28)
 
-Fixed the lamp flash of a freshly started transport.
+Recalibrated voices against reference instrument recordings.
 
+- Add a slow envelope tail to the noise and quijada engines (affects
+  cymbal 1, cymbal 2, snare 2 and the quijada).
+- Voice table retunes: snare 2 (2400 Hz band-pass), cymbal 1 (6200 Hz band-
+  pass at Q 1.6), cymbal 2 (6400 Hz band-pass at Q 1.6), the guiro (each
+  tooth uses a fixed tick instead of gated noise), and the quijada
+  (24 Hz comparator clock matching the reference rattle's click interval).
+- Lower the Cymbal high-pass range to 1400-5500 Hz so both factory
+  corners (1800 and 1400 Hz) are reachable through the setter.
+- Adjust the conga decay to match the reference sample's audible tail.
 - The flash counter now also advances at the first beat of a started
-  transport, so the downbeat lights the pilot lamp when it happens instead of
-  waiting for the first enabled column past the half-cycle or the cycle wrap
+  transport.
 
 ## 0.6.1 (2026-11-14)
 

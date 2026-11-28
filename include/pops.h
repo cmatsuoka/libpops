@@ -27,8 +27,8 @@ extern "C" {
 /* Library version. major/minor/patch are packed as 0x00MMmmpp.
  * The plain integer constants keep POPS_VERSION_NUMBER usable in #if. */
 #define POPS_VERSION_MAJOR 0
-#define POPS_VERSION_MINOR 6
-#define POPS_VERSION_PATCH 1
+#define POPS_VERSION_MINOR 7
+#define POPS_VERSION_PATCH 0
 #define POPS_VERSION_NUMBER \
     ((POPS_VERSION_MAJOR << 16) | (POPS_VERSION_MINOR << 8) | POPS_VERSION_PATCH)
 
@@ -619,8 +619,8 @@ int32_t pops_get_instr_decay(const void *ctx, pops_instr instr);
  *
  * The cut-off is the center frequency of the instrument's band-pass:
  * the Snare 1 and the Snare 2 range over 1000..15000 Hz, and the
- * Hihat over 2000..15000 Hz. The factory defaults are 5500 Hz for the
- * two snares and 10000 Hz for the Hihat.
+ * Hihat over 2000..15000 Hz. The factory defaults are 3626 Hz for the
+ * Snare 1, 2400 Hz for the Snare 2 and 10000 Hz for the Hihat.
  *
  * The Hihat also has a high-pass, which the cut-off does not move: its
  * factory value is 1000 Hz, it removes the low end of the noise, and
@@ -654,20 +654,19 @@ uint32_t pops_get_instr_cutoff(const void *ctx, pops_instr instr);
  * The high-pass is the low-end filter of a noise voice, ahead of its
  * band-pass: it removes the low end of the noise before the band-pass
  * sees it. The band-pass of the two Cymbals is fixed at its factory
- * center of 5600 Hz, so the high-pass is the tone control of their
- * voice: lowering it lets more of the low band through and fattens the
- * splash, and at the top of the range the voice is the factory tick.
+ * center (6200 Hz for Cymbal 1 and 6400 Hz for Cymbal 2), so the
+ * high-pass is the tone control of their voice: lowering it lets more
+ * of the low band through and fattens the splash.
  *
- * The range is 2000..5500 Hz. The ceiling is the factory value, which
- * sits a hundred Hz below the band-pass center, so the cymbal can never
- * be played thinner than the factory sound and the band-pass can never
- * end up under the high-pass; the floor keeps the metallic voices out
- * of the low band the way the Hihat's cut-off floor does.
+ * The range is 1400..5500 Hz. The floor is the lower factory corner, so
+ * a host can restore either factory sound and fatten it further; the
+ * ceiling stays below both band-pass centers, so the high-pass can
+ * never reach the band-pass.
  *
  * The value is the corner at the factory pitch: the tuning multiplier
  * of pops_set_instr_tune() composes with it the way it composes with
  * the cut-off, moving the high-pass and the band-pass together. The
- * factory defaults are 5500 Hz for both Cymbals.
+ * factory defaults are 1800 Hz for Cymbal 1 and 1400 Hz for Cymbal 2.
  *
  * The filter is stable only below the sample rate's Nyquist frequency,
  * so the frequency is also limited to two fifths of the sample rate.

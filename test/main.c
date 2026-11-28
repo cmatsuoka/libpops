@@ -437,9 +437,16 @@ static int command_instruments(const char *dir)
         POPS_INSTR_RIMSHOT, POPS_INSTR_CYMBAL_1, POPS_INSTR_CYMBAL_2,
         POPS_INSTR_TAMBOURINE, POPS_INSTR_GUIRO, POPS_INSTR_QUIJADA
     };
+    /* The window one voice is rendered for. Most voices end well inside
+     * a second; the calibrated slow tails of Cymbal 1 and the Quijada
+     * ring for seconds, so those two get a window that reaches past
+     * their envelope's last zero crossing. */
+    static const unsigned int seconds_of[POPS_INSTR_COUNT] = {
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 2, 1, 1, 3
+    };
     struct mp7_context_s *ctx = context_new();
     const uint32_t sample_rate = POPS_DEFAULT_SAMPLE_RATE;
-    const size_t frames = (size_t)sample_rate;
+    const size_t frames = (size_t)sample_rate * 5u;
     const size_t tail_frames = (size_t)(sample_rate / 20u);
     int32_t *mono = (int32_t *)malloc(frames * sizeof(int32_t));
     int16_t *stereo = (int16_t *)malloc(frames * 2u * sizeof(int16_t));
@@ -455,7 +462,8 @@ static int command_instruments(const char *dir)
 
     for (i = 0; i < (unsigned int)POPS_INSTR_COUNT; i++) {
         char path[512];
-        size_t release_at = frames;
+        const size_t voice_frames = (size_t)sample_rate * seconds_of[i];
+        size_t release_at = voice_frames;
         int peak;
         int tail;
         size_t j;
@@ -464,9 +472,9 @@ static int command_instruments(const char *dir)
             release_at = (size_t)(sample_rate / 5u);
         }
 
-        render_voice_i32(ctx, instruments[i], mono, frames, release_at);
-        peak = peak_i32(mono, frames);
-        tail = peak_i32(mono + (frames - tail_frames), tail_frames);
+        render_voice_i32(ctx, instruments[i], mono, voice_frames, release_at);
+        peak = peak_i32(mono, voice_frames);
+        tail = peak_i32(mono + (voice_frames - tail_frames), tail_frames);
 
         if (peak < 100) {
             printf("FAIL: instrument %u is silent (peak %d)\n", i, peak);
@@ -477,7 +485,7 @@ static int command_instruments(const char *dir)
             failures++;
         }
 
-        for (j = 0; j < frames; j++) {
+        for (j = 0; j < voice_frames; j++) {
             int16_t value = (int16_t)pops_q31_to_q15(mono[j]);
 
             stereo[2u * j] = value;
@@ -489,7 +497,7 @@ static int command_instruments(const char *dir)
             failures++;
             continue;
         }
-        if (wav_write_stereo16(path, stereo, frames, sample_rate) != 0) {
+        if (wav_write_stereo16(path, stereo, voice_frames, sample_rate) != 0) {
             printf("FAIL: could not write %s\n", path);
             failures++;
         }
@@ -2045,9 +2053,10 @@ static int command_user(void)
         }
 
         /* The Cymbal high-passes. The band-pass stays at its fixed
-         * factory center; the factory corner is the top of the range. */
+         * factory center; the factory corner sits inside the range. */
         mp7_init(ctx, sample_rate);
         {
+            struct pops_biquad oracle;
             int32_t default_hp = ctx->voices[POPS_INSTR_CYMBAL_1].highpass.b0;
             int32_t default_bp = ctx->voices[POPS_INSTR_CYMBAL_1].bandpass.b0;
 
@@ -2063,35 +2072,50 @@ static int command_user(void)
             }
 
             pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_1, 100u);
-            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_1) != 2000u) {
+            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_1) !=
+                MP7_HIGHPASS_MIN_HZ) {
                 fail("Cymbal 1 high-pass frequency is not clamped to the minimum");
             }
 
             pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_1, 20000u);
-            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_1) != 5500u) {
+            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_1) !=
+                MP7_HIGHPASS_MAX_HZ) {
                 fail("Cymbal 1 high-pass frequency is not clamped to the maximum");
             }
-            if (ctx->voices[POPS_INSTR_CYMBAL_1].highpass.b0 != default_hp) {
-                fail("the factory Cymbal 1 high-pass frequency did not return the factory corner");
+            pops_biquad_set_highpass_coeffs(&oracle, MP7_HIGHPASS_MAX_HZ,
+                                            sample_rate);
+            if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_CYMBAL_1].highpass,
+                                     &oracle)) {
+                fail("the Cymbal 1 high-pass maximum did not reach the filter");
             }
         }
 
         /* Cymbal 2, and the instruments that carry no high-pass. */
         mp7_init(ctx, sample_rate);
         {
+            struct pops_biquad oracle;
+
             pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_2, 3000u);
             if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_2) != 3000u) {
                 fail("Cymbal 2 high-pass frequency was not stored");
             }
 
             pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_2, 500u);
-            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_2) != 2000u) {
+            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_2) !=
+                MP7_HIGHPASS_MIN_HZ) {
                 fail("Cymbal 2 high-pass frequency is not clamped to the minimum");
             }
 
             pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_2, 20000u);
-            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_2) != 5500u) {
+            if (pops_get_instr_highpass(ctx, POPS_INSTR_CYMBAL_2) !=
+                MP7_HIGHPASS_MAX_HZ) {
                 fail("Cymbal 2 high-pass frequency is not clamped to the maximum");
+            }
+            pops_biquad_set_highpass_coeffs(&oracle, MP7_HIGHPASS_MAX_HZ,
+                                            sample_rate);
+            if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_CYMBAL_2].highpass,
+                                     &oracle)) {
+                fail("the Cymbal 2 high-pass maximum did not reach the filter");
             }
 
             pops_set_instr_highpass(ctx, POPS_INSTR_HIHAT, 5000u);
@@ -2127,11 +2151,11 @@ static int command_user(void)
         }
 
         /* The decay scales the factory decay of every instrument that has
-         * one, engine by engine. The untouched Cowbell identity, the 200 ms
-         * Bass, the 250 ms + 4 ms Conga pair, the 300 ms Quijada body and
-         * the 200 ms Cymbal 1 pair cover the sine, dual-tone, Quijada and
-         * noise engines; the snare and the Hihat cover the noise engine
-         * above. */
+         * one, engine by engine. The untouched Cowbell identity, the 170 ms
+         * Bass, the 400 ms + 4 ms Conga pair, the 420 ms Quijada body (with
+         * its 1.23 s rattle tail) and the 720 ms + 3 s Cymbal 1 pair cover the
+         * sine, dual-tone, Quijada and noise engines; the snare and the
+         * Hihat cover the noise engine above. */
         mp7_init(ctx, sample_rate);
         {
             if (ctx->voices[POPS_INSTR_COWBELL].amp_env.decay_coef !=
@@ -2145,13 +2169,13 @@ static int command_user(void)
 
             pops_set_instr_decay(ctx, POPS_INSTR_BASS, 2 * POPS_Q16_ONE);
             if (ctx->voices[POPS_INSTR_BASS].amp_env.decay_coef !=
-                pops_env_coef_us(400000u, sample_rate)) {
+                pops_env_coef_us(340000u, sample_rate)) {
                 fail("doubling the Bass decay did not double its decay time");
             }
 
             pops_set_instr_decay(ctx, POPS_INSTR_CONGA, POPS_Q16_ONE / 2);
             if (ctx->voices[POPS_INSTR_CONGA].amp_env.decay_coef !=
-                pops_env_coef_us(125000u, sample_rate)) {
+                pops_env_coef_us(200000u, sample_rate)) {
                 fail("halving the Conga decay did not halve its body decay");
             }
             if (ctx->voices[POPS_INSTR_CONGA].aux_env.decay_coef !=
@@ -2161,18 +2185,26 @@ static int command_user(void)
 
             pops_set_instr_decay(ctx, POPS_INSTR_QUIJADA, 2 * POPS_Q16_ONE);
             if (ctx->voices[POPS_INSTR_QUIJADA].amp_env.decay_coef !=
-                pops_env_coef_us(600000u, sample_rate)) {
+                pops_env_coef_us(840000u, sample_rate)) {
                 fail("doubling the Quijada decay did not double its body decay");
+            }
+            if (ctx->voices[POPS_INSTR_QUIJADA].tail_env.decay_coef !=
+                pops_env_coef_us(2450000u, sample_rate)) {
+                fail("doubling the Quijada decay did not double its rattle tail");
             }
 
             pops_set_instr_decay(ctx, POPS_INSTR_CYMBAL_1, 2 * POPS_Q16_ONE);
             if (ctx->voices[POPS_INSTR_CYMBAL_1].amp_env.decay_coef !=
-                pops_env_coef_us(400000u, sample_rate)) {
+                pops_env_coef_us(1440000u, sample_rate)) {
                 fail("doubling the Cymbal decay did not double its amplitude decay");
             }
             if (ctx->voices[POPS_INSTR_CYMBAL_1].aux_env.decay_coef !=
-                pops_env_coef_us(400000u, sample_rate)) {
+                pops_env_coef_us(1440000u, sample_rate)) {
                 fail("doubling the Cymbal decay did not double its tone decay");
+            }
+            if (ctx->voices[POPS_INSTR_CYMBAL_1].tail_env.decay_coef !=
+                pops_env_coef_us(4340000u, sample_rate)) {
+                fail("doubling the Cymbal decay did not double its sweep tail");
             }
         }
 
@@ -2232,20 +2264,20 @@ static int command_user(void)
             struct pops_osc osc;
             unsigned int default_body;
 
-            pops_osc_set_freq(&osc, 65u, sample_rate);
+            pops_osc_set_freq(&osc, 59u, sample_rate);
             default_body = ctx->voices[POPS_INSTR_BASS].body_osc.inc;
             if (default_body != osc.inc) {
                 fail("the 1.0 tuning did not leave the Bass at its factory pitch");
             }
 
             pops_set_instr_tune(ctx, POPS_INSTR_BASS, 2 * POPS_Q16_ONE);
-            pops_osc_set_freq(&osc, 130u, sample_rate);
+            pops_osc_set_freq(&osc, 118u, sample_rate);
             if (ctx->voices[POPS_INSTR_BASS].body_osc.inc != osc.inc) {
                 fail("the doubled tuning did not move the Bass an octave up");
             }
 
             pops_set_instr_tune(ctx, POPS_INSTR_BASS, POPS_Q16_ONE / 2);
-            pops_osc_set_freq(&osc, 33u, sample_rate);
+            pops_osc_set_freq(&osc, 30u, sample_rate);
             if (ctx->voices[POPS_INSTR_BASS].body_osc.inc != osc.inc) {
                 fail("the halved tuning did not move the Bass an octave down");
             }
@@ -2296,7 +2328,7 @@ static int command_user(void)
             unsigned int default_rate = ctx->voices[POPS_INSTR_GUIRO].aux_osc.inc;
 
             pops_set_instr_tune(ctx, POPS_INSTR_GUIRO, 2 * POPS_Q16_ONE);
-            pops_osc_set_freq(&osc, 8200u, sample_rate);
+            pops_osc_set_freq(&osc, 9088u, sample_rate);
             if (ctx->voices[POPS_INSTR_GUIRO].body_osc.inc != osc.inc) {
                 fail("the doubled tuning did not move the Guiro's body tone");
             }
@@ -2314,7 +2346,7 @@ static int command_user(void)
             struct pops_biquad oracle;
 
             pops_set_instr_tune(ctx, POPS_INSTR_SNARE_1, 2 * POPS_Q16_ONE);
-            pops_biquad_set_bandpass(&oracle, 11000u, 102u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 7252u, 102u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_SNARE_1].bandpass,
                                      &oracle)) {
                 fail("the doubled tuning did not move the Snare 1 band-pass up");
@@ -2323,6 +2355,7 @@ static int command_user(void)
             /* A later cut-off composes with the tuning: 5500 Hz at 2.0 is
              * the centre 11000 Hz is at 1.0. */
             pops_set_instr_cutoff(ctx, POPS_INSTR_SNARE_1, 5500u);
+            pops_biquad_set_bandpass(&oracle, 11000u, 102u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_SNARE_1].bandpass,
                                      &oracle)) {
                 fail("the cut-off did not compose with the tuning multiplier");
@@ -2358,17 +2391,16 @@ static int command_user(void)
             /* The Cymbal has no cut-off parameter, but its factory
              * band-pass still follows the tuning. */
             pops_set_instr_tune(ctx, POPS_INSTR_CYMBAL_1, POPS_Q16_ONE / 2);
-            pops_biquad_set_bandpass(&oracle, 2800u, 154u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 3100u, 410u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_CYMBAL_1].bandpass,
                                      &oracle)) {
                 fail("the halved tuning did not move the Cymbal band-pass down");
             }
 
             /* The high-passes follow the tuning as well, so the whole
-             * voice transposes. The Cymbal's factory corner sits a
-             * hundred Hz below its band-pass and the Tambourine's above
-             * its own. */
-            pops_biquad_set_highpass_coeffs(&oracle, 2750u, sample_rate);
+             * voice transposes. The Cymbal's factory corner sits well
+             * below its band-pass and the Tambourine's above its own. */
+            pops_biquad_set_highpass_coeffs(&oracle, 900u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_CYMBAL_1].highpass,
                                      &oracle)) {
                 fail("the halved tuning did not move the Cymbal high-pass down");
@@ -2444,7 +2476,7 @@ static int command_user(void)
 
             pops_set_instr_tune(ctx, POPS_INSTR_BASS, 2 * POPS_Q16_ONE);
             pops_set_sample_rate(ctx, 32000u);
-            pops_osc_set_freq(&osc, 130u, 32000u);
+            pops_osc_set_freq(&osc, 118u, 32000u);
             if (ctx->voices[POPS_INSTR_BASS].body_osc.inc != osc.inc) {
                 fail("a sample-rate change lost the tuning multiplier");
             }
@@ -2804,37 +2836,41 @@ static int command_quijada(void)
     struct mp7_context_s *ctx = context_new();
     struct pops_osc body_expected;
     struct pops_osc clock_expected;
-    const int32_t low = POPS_Q30_ONE / 10;
-    const int32_t high = (int32_t)(((int64_t)POPS_Q30_ONE * 6) / 10);
+    const int32_t preclick_low = -9800 * (POPS_Q30_ONE / 10000);
+    const int32_t preclick_high = -8900 * (POPS_Q30_ONE / 10000);
+    const int32_t strike_low = (int32_t)(40 * (POPS_Q30_ONE / 100));
+    const int32_t strike_high = (int32_t)(50 * (POPS_Q30_ONE / 100));
     struct mp7_voice *voice;
     int i;
 
     mp7_init(ctx, POPS_DEFAULT_SAMPLE_RATE);
     voice = &ctx->voices[POPS_INSTR_QUIJADA];
 
-    pops_osc_set_freq(&body_expected, 2700u, POPS_DEFAULT_SAMPLE_RATE);
-    pops_osc_set_freq(&clock_expected, 25u, POPS_DEFAULT_SAMPLE_RATE);
+    pops_osc_set_freq(&body_expected, 2961u, POPS_DEFAULT_SAMPLE_RATE);
+    pops_osc_set_freq(&clock_expected, 24u, POPS_DEFAULT_SAMPLE_RATE);
     if (voice->body_osc.inc != body_expected.inc) {
-        fail("Quijada body oscillator is not 2700 Hz");
+        fail("Quijada body oscillator is not 2961 Hz");
     } else {
-        ok("Quijada body oscillator is 2700 Hz");
+        ok("Quijada body oscillator is 2961 Hz");
     }
     if (voice->aux_osc.inc != clock_expected.inc) {
-        fail("Quijada comparator clock is not 25 Hz");
+        fail("Quijada comparator clock is not 24 Hz");
     } else {
-        ok("Quijada comparator clock is 25 Hz");
+        ok("Quijada comparator clock is 24 Hz");
     }
 
     for (i = 0; i < 8; i++) {
         mp7_voice_trigger(voice);
-        if ((voice->threshold_lo < low) || (voice->threshold_lo > high) ||
-            (voice->threshold_hi < low) || (voice->threshold_hi > high)) {
-            fail("Quijada threshold is outside [0.1, 0.6]");
+        if ((voice->threshold_lo < preclick_low) ||
+            (voice->threshold_lo > preclick_high) ||
+            (voice->threshold_hi < strike_low) ||
+            (voice->threshold_hi > strike_high)) {
+            fail("Quijada threshold is outside its randomized range");
             break;
         }
     }
     if (i == 8) {
-        ok("both Quijada thresholds are re-randomized in [0.1, 0.6]");
+        ok("both Quijada thresholds re-randomize on the pre-click and strike");
     }
 
     /* Comparator mapping: a crossing of the low threshold must fire the

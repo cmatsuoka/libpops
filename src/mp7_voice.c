@@ -25,49 +25,67 @@ struct mp7_voice_config {
     uint16_t res_q88;
     int32_t level2_q16;
     int32_t tick_q16;
+    int32_t tail_gain_q16;
 };
 
 /* Short names for the cut-offs the extended build exposes, so the table
  * below stays in columns. The values themselves live in mp7_internal.h,
  * so the table and the defaults cannot drift apart. */
-#define SNARE1_BP MP7_SNARE1_BANDPASS_HZ
 #define SNARE2_BP MP7_SNARE2_BANDPASS_HZ
+#define SNARE1_BP MP7_SNARE1_BANDPASS_HZ
+#define SNARE2_HP MP7_SNARE2_HIGHPASS_HZ
 #define HIHAT_BP  MP7_HIHAT_BANDPASS_HZ
 #define HIHAT_HP  MP7_HIHAT_HIGHPASS_HZ
 #define CYM1_HP   MP7_CYMBAL1_HIGHPASS_HZ
 #define CYM2_HP   MP7_CYMBAL2_HIGHPASS_HZ
 
+/* The slow-tail gains of the four voices that carry one, in Q16. The
+ * reference recordings decay like two envelopes in sum - a body that
+ * follows the main decay and a tail that fades far slower - and the
+ * single pair of coefficients cannot express that, so the noise and
+ * Quijada engines mix a second, much longer envelope in at the level
+ * below. The gains were fitted to the reference recordings: see the
+ * comments of the two engines in mp7_engines.c.
+ *
+ *   -18 dB for Cymbal 1, -20.8 dB for Cymbal 2, -27.5 dB for Snare 2
+ *   and -20.5 dB for the Quijada. */
+#define CYM1_TAIL_Q16  8250
+#define CYM2_TAIL_Q16  7825
+#define SN2_TAIL_Q16   2764
+#define QUIJ_TAIL_Q16  6187
+
 static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
     /* Bass */
-    { MP7_ENGINE_SINE_AD  ,       65u,    0u,  0u,       0u,  1000u, 200000u,    0u,    0u,    0u,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,       59u,    0u,  0u,       0u,  1000u, 170000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Snare 1 */
-    { MP7_ENGINE_NOISE    , SNARE1_BP,    0u,  0u,     800u,  1000u, 400000u,    0u,    0u,  102u,     0, 32768 },
+    { MP7_ENGINE_NOISE    , SNARE1_BP,    0u,  0u,     800u,  1000u, 280000u,    0u,    0u,  102u,     0, 32768,     0 },
     /* Snare 2 */
-    { MP7_ENGINE_NOISE    , SNARE2_BP,    0u,  0u,    1400u,  1000u,  80000u,    0u,    0u,   77u,     0, 13107 },
+    { MP7_ENGINE_NOISE    , SNARE2_BP,    0u,  0u, SNARE2_HP, 3000u, 160000u, 850000u,    0u,  103u,     0,  8192,  2764 },
     /* Small Bongo */
-    { MP7_ENGINE_SINE_AD  ,      600u,    0u,  0u,       0u,  1000u,  50000u,    0u,    0u,    0u,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,      625u,    0u,  0u,       0u,  1000u,  35000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Large Bongo */
-    { MP7_ENGINE_SINE_AD  ,      400u,    0u,  0u,       0u,  1000u,  50000u,    0u,    0u,    0u,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,      400u,    0u,  0u,       0u,  1000u,  92000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Conga */
-    { MP7_ENGINE_DUAL_TONE,      195u, 4600u,  0u,       0u,  1000u, 250000u, 4000u,    0u,    0u, 65536,     0 },
+    { MP7_ENGINE_DUAL_TONE,      195u, 4600u,  0u,       0u,  1000u, 400000u, 4000u,    0u,    0u, 65536,     0,     0 },
     /* Cowbell */
-    { MP7_ENGINE_DUAL_TONE,      860u, 4600u,  0u,       0u,  1000u,  50000u, 4000u,    0u,    0u, 65536,     0 },
+    { MP7_ENGINE_DUAL_TONE,      860u, 4600u,  0u,       0u,  1000u,  50000u, 4000u,    0u,    0u, 65536,     0,     0 },
     /* Claves */
-    { MP7_ENGINE_SINE_AD  ,     2120u,    0u,  0u,       0u,  1000u,   4000u,    0u,    0u,    0u,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,     2237u,    0u,  0u,       0u,  1000u,  12000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Hihat */
-    { MP7_ENGINE_NOISE    ,  HIHAT_BP,    0u,  0u, HIHAT_HP, 10000u,  20000u,    0u,    0u,  512u,     0,     0 },
+    { MP7_ENGINE_NOISE    ,  HIHAT_BP,    0u,  0u, HIHAT_HP, 10000u,  40000u,    0u,    0u,  512u,     0,     0,     0 },
     /* Rimshot */
-    { MP7_ENGINE_SINE_AD  ,     1650u,    0u,  0u,       0u,  1000u,   1000u,    0u,    0u,    0u,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,     1247u,    0u,  0u,       0u,  1000u,   1000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Cymbal 1 */
-    { MP7_ENGINE_NOISE    ,     5600u,    0u,  0u,   CYM1_HP,  1000u, 200000u,    0u,    0u,  154u,     0,     0 },
+    { MP7_ENGINE_NOISE    ,     6200u,    0u,  0u,   CYM1_HP,  1000u, 720000u, 2170000u,    0u,  410u,     0,     0,  8250 },
     /* Cymbal 2 */
-    { MP7_ENGINE_NOISE    ,     5600u,    0u,  0u,   CYM2_HP,  1000u, 200000u,    0u,    0u,   77u,     0,     0 },
+    { MP7_ENGINE_NOISE    ,     6400u,    0u,  0u,   CYM2_HP,  1000u, 200000u,  725000u,    0u,  409u,     0,     0,  7825 },
     /* Tambourine */
-    { MP7_ENGINE_NOISE    ,     4600u,    0u,  0u,    6600u, 20000u,  80000u,    0u,    0u, 2560u,     0,     0 },
-    /* Guiro */
-    { MP7_ENGINE_GUIRO    ,     4100u,    0u, 65u,       0u,  1000u,   4000u,    0u,  600u,    0u,     0,     0 },
+    { MP7_ENGINE_NOISE    ,     4600u,    0u,  0u,    6600u, 20000u, 130000u,    0u,    0u, 2560u,     0,     0,     0 },
+    /* Guiro: each tooth is one crisp stroke - a tick into the resonator
+     * plus a low noise bed - the way the reference scrape reads. */
+    { MP7_ENGINE_GUIRO    ,     4544u,    0u, 76u,  1600u,   1000u,            500u,    350u,  600u,  200u,     0,     0,     0 },
     /* Quijada */
-    { MP7_ENGINE_QUIJADA  ,     2700u,    0u, 25u,       0u, 50000u, 300000u,    0u, 3600u,    0u,     0,     0 }
+    { MP7_ENGINE_QUIJADA  ,     2961u,    0u, 24u,       0u, 30000u, 420000u, 1225000u, 3600u,    0u,     0,     0,  6187 }
 };
 
 #ifdef LIBPOPS_EXTRA
@@ -81,8 +99,8 @@ static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
  *
  * The high-pass is the noise voice's low-end corner, ahead of the
  * band-pass, and only the two Cymbals carry it: their band-pass is
- * fixed at its factory center and their factory corner sits a hundred
- * Hz below it, so the corner is the one tone control their voice has.
+ * fixed at its factory center and their factory corner sits well below
+ * it, so the corner is the one tone control their voice has.
  * The snares and the Hihat shape their band-pass with the cut-off
  * instead. */
 const struct mp7_instr_param mp7_instr_params[POPS_INSTR_COUNT] = {
@@ -187,6 +205,8 @@ static void voice_setup(struct mp7_voice *voice,
     case MP7_ENGINE_NOISE:
         env_set(&voice->amp_env, config->attack_us, config->decay_us, sample_rate);
         env_set(&voice->aux_env, config->attack_us, config->decay_us, sample_rate);
+        env_set(&voice->tail_env, config->attack_us, config->decay2_us, sample_rate);
+        voice->tail_gain_q16 = config->tail_gain_q16;
         pops_biquad_set_highpass(&voice->highpass, config->highpass_hz, sample_rate);
         pops_biquad_set_bandpass(&voice->bandpass,
                                   config->freq_hz,
@@ -198,7 +218,19 @@ static void voice_setup(struct mp7_voice *voice,
     case MP7_ENGINE_GUIRO:
         pops_osc_set_freq(&voice->aux_osc, config->rate_hz, sample_rate);
         env_set(&voice->amp_env, config->attack_us, config->density_us, sample_rate);
-        env_set(&voice->body_env, 1000u, config->decay_us, sample_rate);
+        /* The tooth envelope's attack is the click's rise the way the
+         * reference stroke reads: from full amplitude, decaying. One 4544 Hz
+         * cycle is 220 us, so the 200 us attack let the second lobe outgrow
+         * the first and the pulse leaned on its positive side; 50 us keeps
+         * the first lobe the peak. The decay is the tooth's own ring decay
+         * (decay2): 350 us rings the tooth down to about -40 dB so every
+         * pulse fades into the gap instead of stopping mid-swing. */
+        env_set(&voice->body_env, 50u, config->decay2_us, sample_rate);
+        pops_biquad_set_highpass(&voice->highpass, config->highpass_hz, sample_rate);
+        pops_biquad_set_bandpass(&voice->bandpass,
+                                  config->freq_hz,
+                                  config->res_q88,
+                                  sample_rate);
         break;
 
     case MP7_ENGINE_QUIJADA:
@@ -207,6 +239,8 @@ static void voice_setup(struct mp7_voice *voice,
         pops_osc_set_freq(&voice->body_osc, config->freq_hz, sample_rate);
         pops_osc_set_freq(&voice->aux_osc, config->rate_hz, sample_rate);
         env_set(&voice->amp_env, config->attack_us, config->decay_us, sample_rate);
+        env_set(&voice->tail_env, config->attack_us, config->decay2_us, sample_rate);
+        voice->tail_gain_q16 = config->tail_gain_q16;
         env_set(&voice->short_env, 100u, config->density_us, sample_rate);
         env_set(&voice->long_env, 100u, config->density_us, sample_rate);
         break;
@@ -278,8 +312,9 @@ static void env_retime(struct pops_env *env,
 /* A decay time of an instrument, scaled by its decay multiplier.
  *
  * The multiplier is clamped to 0.2..5.0 by the setter, and the longest
- * factory decay is 400 ms, so the scaled time stays within two seconds
- * and fits in 32 bits with room to spare. */
+ * factory decay is the two-second Cymbal 1 tail, so a decay scaled up
+ * by five of it reaches ten seconds and fits in 32 bits with room
+ * to spare. */
 static uint32_t scaled_decay_us(uint32_t decay_us, int32_t decay_q16)
 {
     int64_t scaled = ((int64_t)decay_us * (int64_t)decay_q16 +
@@ -308,12 +343,13 @@ static uint32_t scaled_pitch_hz(uint32_t freq_hz, int32_t tune_q16)
  * The multiplier scales the factory decay time of every decay-bearing
  * envelope the voice has, so the voice keeps its shape at every
  * multiplier: the amplitude envelope of the sine, dual-tone, Quijada
- * and noise engines, the tone envelope of the noise engines, and the
+ * and noise engines, the tone envelope of the noise engines, the
  * second tone of the dual-tone engine, whose factory decay is the
- * shorter decay2. The Guiro carries no decay multiplier: the length of
- * the instrument is the gate the rhythm holds open, and its only
- * factory decay, the per-tooth body ring, is not the length of the
- * instrument. */
+ * shorter decay2, and the slow tail of the noise and Quijada engines,
+ * whose factory decay is the longer decay2. The Guiro carries no decay
+ * multiplier: the length of the instrument is the gate the rhythm
+ * holds open, and its only factory decay, the per-tooth body ring, is
+ * not the length of the instrument. */
 void mp7_voice_apply_decay(struct mp7_context_s *ctx, pops_instr instr)
 {
     struct mp7_voice *voice = &ctx->voices[instr];
@@ -348,10 +384,18 @@ void mp7_voice_apply_decay(struct mp7_context_s *ctx, pops_instr instr)
                    ctx->sample_rate);
         env_retime(&voice->aux_env, config->attack_us, decay_us,
                    ctx->sample_rate);
+        env_retime(&voice->tail_env, config->attack_us,
+                   scaled_decay_us(config->decay2_us,
+                                   ctx->instr_decay_q16[slot]),
+                   ctx->sample_rate);
         break;
 
     case MP7_ENGINE_QUIJADA:
         env_retime(&voice->amp_env, config->attack_us, decay_us,
+                   ctx->sample_rate);
+        env_retime(&voice->tail_env, config->attack_us,
+                   scaled_decay_us(config->decay2_us,
+                                   ctx->instr_decay_q16[slot]),
                    ctx->sample_rate);
         break;
 
@@ -560,10 +604,6 @@ void mp7_voice_init_all(struct mp7_context_s *ctx)
 
 void mp7_voice_trigger(struct mp7_voice *voice)
 {
-    uint32_t r1;
-    uint32_t r2;
-    int32_t t;
-
     voice->active = 1;
 
     switch (voice->engine) {
@@ -579,6 +619,11 @@ void mp7_voice_trigger(struct mp7_voice *voice)
     case MP7_ENGINE_NOISE:
         pops_env_trigger(&voice->amp_env);
         pops_env_trigger(&voice->aux_env);
+        /* A zero tail gain never advances the tail envelope, so arming it
+         * would keep the voice from ever going idle. */
+        if (voice->tail_gain_q16 != 0) {
+            pops_env_trigger(&voice->tail_env);
+        }
         voice->highpass.x1 = 0;
         voice->highpass.x2 = 0;
         voice->highpass.y1 = 0;
@@ -594,21 +639,42 @@ void mp7_voice_trigger(struct mp7_voice *voice)
         voice->body_env.stage = POPS_ENV_IDLE;
         voice->body_env.value = 0;
         voice->last_rate = 0;
+        voice->guiro_lp = 0;
+        voice->guiro_tick = 0;
+        voice->guiro_d1 = 0;
+        voice->highpass.x1 = 0;
+        voice->highpass.x2 = 0;
+        voice->highpass.y1 = 0;
+        voice->highpass.y2 = 0;
+        voice->bandpass.x1 = 0;
+        voice->bandpass.x2 = 0;
+        voice->bandpass.y1 = 0;
+        voice->bandpass.y2 = 0;
         break;
 
     case MP7_ENGINE_QUIJADA:
         pops_env_trigger(&voice->amp_env);
+        if (voice->tail_gain_q16 != 0) {
+            pops_env_trigger(&voice->tail_env);
+        }
+        voice->knock_lp = 0;
+        voice->knock_prev = 0;
         /* The secondary envelopes are deliberately not reset: the trigger
          * leaves them running and only restarts the body envelope. */
 
-        /* Both thresholds are re-randomized on every trigger:
-         * t = 0.1 + fabs(u) * 0.5, with u uniform in [-1, 1). In Q30 that is
-         * 0.1 * 2^30 + abs(u_q31) / 4. */
-        r1 = pops_prng_next(&voice->prng);
-        r2 = pops_prng_next(&voice->prng);
-        t = POPS_Q30_ONE / 10;
-        voice->threshold_lo = t + (pops_abs_i32((int32_t)r1) / 4);
-        voice->threshold_hi = t + (pops_abs_i32((int32_t)r2) / 4);
+        /* The comparator's clock starts at the trough, so the first cycle
+         * is a pre-click 2 ms in and the strike 13 ms after it - the same
+         * off-trigger pattern as every cycle that follows. Started at
+         * phase zero instead, the clock sat mid-rise and the first strike
+         * fired off-grid, scattering clicks across the sound's start. */
+        voice->aux_osc.phase = 3u << 27;
+
+        /* Both thresholds are re-randomized on every trigger and at every
+         * crossing: the comparator's pair places the small pre-click ~2 ms
+         * after the clock's trough and the strike ~13 ms after it, the way
+         * the reference rattle's pair reads. */
+        mp7_quijada_next_thresholds(&voice->threshold_lo, &voice->threshold_hi,
+                                    &voice->prng);
         break;
 
     default:

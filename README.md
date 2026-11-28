@@ -190,10 +190,10 @@ touches them sounds exactly like the preset build.
 pops_set_accent_gain(ctx, 78643);                        /* accented columns, 1.2x (Q16 units) */
 pops_set_instr_decay(ctx, POPS_INSTR_SNARE_1, 65536);    /* Snare 1 decay, 1.0x (Q16 units) */
 pops_set_instr_decay(ctx, POPS_INSTR_BASS, 65536);       /* Bass decay, 1.0x (Q16 units) */
-pops_set_instr_cutoff(ctx, POPS_INSTR_SNARE_1, 5500);    /* Snare 1 band-pass, Hz */
-pops_set_instr_cutoff(ctx, POPS_INSTR_SNARE_2, 5500);    /* Snare 2 band-pass, Hz */
+pops_set_instr_cutoff(ctx, POPS_INSTR_SNARE_1, 3626);    /* Snare 1 band-pass, Hz */
+pops_set_instr_cutoff(ctx, POPS_INSTR_SNARE_2, 2400);    /* Snare 2 band-pass, Hz */
 pops_set_instr_cutoff(ctx, POPS_INSTR_HIHAT, 10000);     /* Hihat band-pass, Hz */
-pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_1, 5500); /* Cymbal 1 high-pass, Hz */
+pops_set_instr_highpass(ctx, POPS_INSTR_CYMBAL_1, 1800); /* Cymbal 1 high-pass, Hz */
 pops_set_instr_tune(ctx, POPS_INSTR_BASS, 131072);       /* Bass pitch, 2.0x (Q16 units) */
 pops_set_instr_tune(ctx, POPS_INSTR_COWBELL, 98304);     /* Cowbell pitch, 1.5x (Q16 units) */
 ```
@@ -212,17 +212,16 @@ has a high-pass, which the cut-off does not move: its factory value of
 the band-pass would only dull the sound instead of opening it up.
 
 The two Cymbals are the other end of the chain: their band-pass is fixed
-at its factory centre of 5600 Hz, so the high-pass is the tone control of
-their voice. `pops_set_instr_highpass()` moves it over 2000..5500 Hz. The
-ceiling is the factory corner of 5500 Hz, a hundred Hz below the
-band-pass centre, so the band-pass can never end up under the high-pass
-and the cymbal can never be thinned past the factory sound; the floor is
-the same 2000 Hz the Hihat's cut-off starts at, because below it the
-metallic voices carry low-mid wash that belongs to no metallic voice.
-Lowering it lets more of the low band through and fattens the splash; at
-the top of the range the voice is the factory tick. The Snares, the
-Hihat and the Tambourine keep their high-passes fixed, so a call for
-those instruments is ignored.
+at its factory centre (6200 Hz for Cymbal 1 and 6400 Hz for Cymbal 2), so
+the high-pass is the tone control of their voice.
+`pops_set_instr_highpass()` moves it over 1400..5500 Hz. The floor is the
+lower factory corner, so a host can restore either factory sound and
+fatten it further; the ceiling stays below both band-pass centres, so the
+high-pass can never reach the band-pass. The factory corners are 1800 Hz
+for Cymbal 1 and 1400 Hz for Cymbal 2. Lowering the high-pass lets more of
+the low band through and fattens the splash. The Snares, the Hihat and the
+Tambourine keep their high-passes fixed, so a call for those instruments is
+ignored.
 
 The tuning multiplier transposes an instrument: 65536 is the factory
 pitch, 131072 is an octave up, 32768 is an octave down, and the setter
