@@ -133,8 +133,8 @@ metric-specific or lie within the natural take-to-take spread:
   accidental, while the centroid stays 9019–9531 Hz.
 - **Tambourine `rr0`**: T20 90 ms vs 45–80 ms; the slowest take, but its
   modified z-score is only 1.8, so it is kept.
-- **Cowbell `rr6`**: Env 4.94 vs 4.59–4.74 dB; a large z-score from a tiny
-  spread, but only about 0.2–0.35 dB worse.
+- **Cowbell `rr6`**: Env 6.32 vs 4.60–5.43 dB; a large z-score from a tight
+  spread, and about 0.9 dB worse than the next take. It is still retained.
 - **Snare 1 `rr4`** and **Cymbal 1 `rr1`**: centroid and spectral outliers that
   are within the noise spread; Cymbal 1 `rr1` is in fact the closer spectral
   match (L1 0.050 vs 0.079–0.094).
@@ -152,7 +152,7 @@ render, so its columns are unchanged.
 | small_bongo | tonal | 8 | 625 / 625 | 618 / 625 | -1 | 25 / 25 | 3.73 | 0.299 |
 | large_bongo | tonal | 8 | 404 / 404 | 401 / 404 | +1 | 65 / 65 | 2.97 | 0.184 |
 | conga | tonal | 8 | 195 / 195 | 197 / 195 | +3 | 170 / 160 | 2.23 | 0.021 |
-| cowbell | tonal | 8 | 862 / 862 | 783 / 863 | -1 | 40 / 40 | 4.61 | 0.503 |
+| cowbell | tonal | 8 | 862 / 862 | 784 / 863 | -1 | 44 / 40 | 5.01 | 0.496 |
 | claves | tonal | 8 | 2237 / 2237 | 2201 / 2237 | -0 | 15 / 10 | 5.63 | 0.233 |
 | hihat | noise | 8 | 9231 / 7902 | 9306 / 9241 | -254 | 34 / 35 | 3.01 | 0.171 |
 | rimshot | tonal | 8 | 1244 / 1247 | 1265 / 1244 | +4 | 5 / 5 | 0.00 | 0.824 |
@@ -201,6 +201,10 @@ render, so its columns are unchanged.
   takes), because the sample is only 20 ms long and its energy is spread.
 - **Claves decay**: T20 is shorter in libpops (10 vs 15 ms averaged), which
   shows up as the largest envelope distance among the short tonal voices.
+  The cowbell decay deficit the table used to carry (35 vs 44 ms) was reduced
+  in the same pass that retuned its two tones: libpops now reads 40 ms against
+  the sample's 44 ms. Its envelope distance is 5.01 dB, dominated by the strike
+  burst the dual-tone engine cannot make.
 - **Guiro and Quijada envelope**: the 10.4 and 12.0 dB figures are not a
   like-for-like decay comparison. The reference takes carry their own long
   tails and the single-trigger libpops render uses a fixed 0.3 s Guiro gate;
@@ -219,6 +223,9 @@ for clicks and ratchets, longer for the bass, conga and cymbals). The
 spectrogram colors are gamma-corrected, so weak partials can look prominent;
 the percentages below are shares of the voice's actual energy. `Active length`
 is the time from the onset to −60 dB relative to the peak.
+[Spectrograms](all_instruments.jpg) for the full set of instruments are
+available. Note that the reference samples may contain analog noise and
+recording artifacts.
 
 | Voice (take) | Stronger in sample | Stronger in libpops | Time evolution |
 |---|---|---|---|
@@ -228,7 +235,7 @@ is the time from the onset to −60 dB relative to the peak.
 | small_bongo (`rr4`) | 4–16 kHz attack, 30–38 dB above libpops | — | sample 0.06 s vs libpops 0.03 s; high-frequency attack gone in about 10 ms |
 | large_bongo (`rr3`) | 1–16 kHz harmonics and <100 Hz body | — | sample 0.16 s vs libpops 0.09 s; upper harmonics decay first |
 | conga (`rr5`) | 0.5–16 kHz harmonic series, 28–36 dB above libpops | — | sample 0.60 s vs libpops 0.23 s; harmonic series persists much longer |
-| cowbell (`rr0`) | <250 Hz body (24% of energy vs 0) and the broadband strike; 4–16 kHz partials still 16 dB above libpops | the 4868 Hz short mode is now present (level 2 ×4) | sample 0.25 s vs libpops 0.09 s; both carry the 862 Hz ring at matching decay, libpops cannot make the strike's first 6 ms |
+| cowbell (`rr0`) | <250 Hz body (24% of energy vs 0) and the broadband strike; 4–16 kHz partials still above libpops | the 4868 Hz short mode is now present (level 2 ×4) | sample 0.25 s vs libpops 0.08 s; both carry the 862 Hz ring at matching decay, libpops cannot make the strike's first 6 ms |
 | claves (`rr4`) | <250 Hz body and weak high partials | — | sample 0.05 s vs libpops 0.012 s; both short, libpops shorter |
 | hihat (`rr1`) | 4–8 kHz (34.7% vs 30.7%) | 8–16 kHz (66.3% vs 62.2%) | sample 0.08 s vs libpops 0.05 s; libpops is shorter and slightly brighter |
 | rimshot (`rr5`) | 8–16 kHz (+16 dB) and <100 Hz | 0.25–1 kHz (−7 to −12 dB) | sample 20 ms vs libpops 2 ms; libpops is a near-instantaneous 1–2 kHz click |
@@ -255,7 +262,7 @@ is the time from the onset to −60 dB relative to the peak.
   1–4 kHz. Hihat and Tambourine differ mainly above 8 kHz; libpops is the
   brighter of the two, although the Hihat centroid now agrees within 1%.
 - **Decay and tails**: at the −60 dB point, several libpops voices still stop
-  earlier than the sample: Conga (0.23 vs 0.60 s), Cowbell (0.05 vs 0.25 s),
+  earlier than the sample: Conga (0.23 vs 0.60 s), Cowbell (0.08 vs 0.25 s),
   Claves (0.012 vs 0.05 s), Tambourine (0.14 vs 1.17 s) and Quijada (1.10 vs
   2.07 s). Snare 1 now matches (0.74 vs 0.75 s), Cymbal 2 is close (0.63 vs
   0.60 s), and Cymbal 1 is intentionally shorter (1.47 vs 2.0 s). The output

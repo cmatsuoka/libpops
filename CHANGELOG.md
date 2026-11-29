@@ -5,9 +5,9 @@
 Faster per-sample path, cowbell sound adjusted.
 
 - The pan is folded into the voice's gain, so a voice sample is scaled once
-  per channel instead of three times per voice
+  per channel instead of three times per voice.
 - The half-level trims of the cowbell and the two bongos, and the guiro's
-  output trim, are shifts instead of multiplies
+  output trim, are shifts instead of multiplies.
 - The sine interpolation and the Q15 to Q31 conversion run in 32 bits
 - The band-pass skips the term its zero middle coefficient makes zero
 - Cowbell instrument calibrated to match the reference.
