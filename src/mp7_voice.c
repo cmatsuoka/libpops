@@ -296,7 +296,18 @@ int32_t mp7_voice_gain_q16(const struct mp7_context_s *ctx,
 
 void mp7_voice_refresh_gain(struct mp7_context_s *ctx, pops_instr instr)
 {
-    ctx->voice_gain_q16[instr] = mp7_voice_gain_q16(ctx, &ctx->voices[instr]);
+    struct mp7_voice *voice = &ctx->voices[instr];
+    int32_t gain = mp7_voice_gain_q16(ctx, voice);
+
+    ctx->voice_gain_q16[instr] = gain;
+
+    /* The pan split is folded into the gain here, so the per-sample path
+     * applies one coefficient per channel. The coefficients are refreshed
+     * with the gain, because the gain changes when a column fires or a
+     * note is triggered, which can happen in the middle of a block. */
+    pops_mixer_pan_coefficients(gain, voice->pan_q16,
+                                 &ctx->voice_gain_l_q25[instr],
+                                 &ctx->voice_gain_r_q25[instr]);
 }
 
 #ifdef LIBPOPS_EXTRA

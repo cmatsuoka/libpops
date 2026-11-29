@@ -621,6 +621,18 @@ struct mp7_context_s {
      * single multiply, the same as the preset-only build. */
     int32_t voice_gain_q16[POPS_INSTR_COUNT];
 
+    /* The same gain, split into the two channels by the voice's pan. The
+     * per-sample path scales the voice sample with these two coefficients
+     * instead of with the gain and the pan separately, so it multiplies once
+     * per channel instead of three times per voice.
+     *
+     * The coefficients are Q25, so that a gain above unity and a pan away
+     * from the centre still fit one int32_t each. They are refreshed with
+     * the gain, because the gain changes in the middle of a block when a
+     * column fires or a note is triggered. */
+    int32_t voice_gain_l_q25[POPS_INSTR_COUNT];
+    int32_t voice_gain_r_q25[POPS_INSTR_COUNT];
+
     /* Shared reverb controls. They exist in every build so the control API
      * is unconditional; only MP7_FX_REVERB compiles the bus that reads
      * them. `fx_active` is 1 when the reverb should render this block:
@@ -760,8 +772,10 @@ void pops_mixer_set_instr_pan(struct pops_mixer *mixer,
                                int32_t pan_q16);
 int32_t pops_mixer_balance_gain_q16(const struct pops_mixer *mixer,
                                      unsigned int group);
-int64_t pops_mixer_pan_left(int64_t sample_q31, int32_t pan_q16);
-int64_t pops_mixer_pan_right(int64_t sample_q31, int32_t pan_q16);
+void pops_mixer_pan_coefficients(int32_t gain_q16,
+                                  int32_t pan_q16,
+                                  int32_t *left_q25,
+                                  int32_t *right_q25);
 int16_t pops_mixer_to_q15(int64_t sum_q31, int32_t panel_volume_q16);
 
 /* Reverb controls and bus lifecycle.

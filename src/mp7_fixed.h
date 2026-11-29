@@ -127,10 +127,18 @@ static inline int32_t pops_mul_q15(int32_t a, int32_t b)
     return (int32_t)(((int64_t)a * (int64_t)b) >> 15);
 }
 
-/* Q15 -> Q31. */
+/* Q15 -> Q31.
+ *
+ * The scaling by 65536 is exact: a Q15 value runs from -32768 to 32767, so
+ * scaled it runs from -2^31 to 2^31 - 65536, which is exactly the Q31 range,
+ * and the whole range fits in int32_t. No 64-bit intermediate is needed.
+ * The multiply is written out rather than as a shift so that the result is
+ * defined for negative values (shifting a negative signed value is undefined,
+ * and converting an out-of-range unsigned value back to int32_t is
+ * implementation-defined). An optimising compiler turns it into a shift. */
 static inline int32_t pops_q15_to_q31(int32_t q15)
 {
-    return (int32_t)((int64_t)q15 * 65536);
+    return q15 * 65536;
 }
 
 /* Multiply a Q31 sample by a Q16 *gain* and return the result in Q31.

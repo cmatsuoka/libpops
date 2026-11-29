@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+Faster per-sample path, same audio.
+
+- The pan is folded into the voice's gain, so a voice sample is scaled once
+  per channel instead of three times per voice
+- The half-level trims of the cowbell and the two bongos, and the guiro's
+  output trim, are shifts instead of multiplies
+- The sine interpolation and the Q15 to Q31 conversion run in 32 bits
+- The band-pass skips the term its zero middle coefficient makes zero
+
+At the default center pan the rendered audio is unchanged: a render of the
+fifteen instruments and a ten-rhythm selection comes out sample for sample
+identical, and so does the same render at the loudest settings the mixer can
+be given. Off-center pan folds the gain and the pan into one coefficient and
+rounds once instead of twice, so the output can differ by a few LSB there.
+
 ## 0.7.0 (2026-11-28)
 
 Recalibrated voices against reference instrument recordings.

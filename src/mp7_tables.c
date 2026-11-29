@@ -82,17 +82,25 @@ static void rebuild_sine(int16_t *table)
 
 /* Linear interpolation over the stored table. `phase` is 28-bit, so the top
  * ten bits select the entry and the low 18 bits are the fraction. The table
- * holds Q15 values, so the interpolation runs in 64 bits and rounds back to
- * Q15; the result always fits int16_t. */
+ * holds Q15 values, so the interpolation rounds back to Q15; the result
+ * always fits int16_t.
+ *
+ * The interpolation runs in 32 bits. The steepest step of the table is the
+ * first one, from 0 to 201, so two neighbouring entries never differ by
+ * more than 201 and the product of that difference with the fraction stays
+ * below 201 * 2^18 = 52690743, well inside an int32_t. The value is the
+ * entry plus the fraction of the way to the next one, so the term is the
+ * difference scaled by the fraction and the whole is the entry plus that
+ * term, rounded - which is the number the 64-bit form computed as well. */
 int16_t pops_sine_interp(uint32_t phase)
 {
     uint32_t index = (phase >> 18) & 0x3FFu;
     uint32_t frac = phase & 0x3FFFFu;
     int32_t a = pops_sine_at(index);
     int32_t b = pops_sine_at((index + 1u) & 0x3FFu);
-    int64_t v = (int64_t)a * 262144 + (int64_t)(b - a) * (int64_t)frac;
+    int32_t d = (b - a) * (int32_t)frac;
 
-    return (int16_t)((v + (1 << 17)) >> 18);
+    return (int16_t)(a + ((d + (1 << 17)) >> 18));
 }
 
 void pops_sine_init(void)

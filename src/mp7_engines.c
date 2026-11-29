@@ -85,13 +85,6 @@ void mp7_quijada_next_thresholds(int32_t *low, int32_t *high, uint32_t *prng)
 #define GUIRO_TICK_IN_Q16       65536  /* 1.00, the strike's chain input level */
 #define GUIRO_SCRAPE_LP_SHIFT 1
 
-/* Output trim. The scratch is built from one-sample impulse-like teeth, so
- * the resonators pass only a small fraction of the excitation and the raw
- * voice peaks around a fifth of full scale, well below the sine voices. The
- * trim lifts it to the same range as the other voices so the panel's 0.5
- * Additional Volume fader no longer buries it in a mix. */
-#define GUIRO_OUT_GAIN_Q16    (4 * 65536)  /* 4.0, about +12 dB */
-
 /* Phase increment for a frequency in Hz. */
 void pops_osc_set_freq(struct pops_osc *osc, uint32_t freq_hz, uint32_t sample_rate)
 {
@@ -288,7 +281,12 @@ int32_t pops_biquad_process(struct pops_biquad *filter, int32_t sample_q31)
     int64_t acc = 0;
 
     acc += ((int64_t)filter->b0 * sample_q31) >> 30;
-    acc += ((int64_t)filter->b1 * filter->x1) >> 30;
+    /* The band-pass has no middle term: its b1 is zero, so the product is
+     * zero and the term is skipped rather than computed. The test is on the
+     * coefficient itself, so it holds for any filter that has one. */
+    if (filter->b1 != 0) {
+        acc += ((int64_t)filter->b1 * filter->x1) >> 30;
+    }
     acc += ((int64_t)filter->b2 * filter->x2) >> 30;
     acc -= ((int64_t)filter->a1 * filter->y1) >> 30;
     acc -= ((int64_t)filter->a2 * filter->y2) >> 30;
@@ -366,10 +364,12 @@ static int64_t engine_sine_ad(struct mp7_voice *voice)
 
     out = pops_mul_q30_q31(env, sine);
 
-    /* The two Bongos carry the half-level trim. */
+    /* The two Bongos carry the half-level trim. The trim is a shift:
+     * halving is a multiply by 32768 and a shift by 16, which is an
+     * arithmetic shift by one. */
     if ((voice->instr == POPS_INSTR_SMALL_BONGO) ||
         (voice->instr == POPS_INSTR_LARGE_BONGO)) {
-        out = pops_mul_q31_gain(out, POPS_Q16_ONE >> 1);
+        out >>= 1;
     }
 
     return out;
@@ -392,8 +392,9 @@ static int64_t engine_dual_tone(struct mp7_voice *voice)
         voice->active = 0;
     }
 
+    /* The Cowbell carries the half-level trim, as a shift. */
     if (voice->instr == POPS_INSTR_COWBELL) {
-        out = pops_mul_q31_gain(out, POPS_Q16_ONE >> 1);
+        out >>= 1;
     }
 
     return out;
@@ -511,7 +512,18 @@ static int64_t engine_guiro(struct mp7_voice *voice)
         voice->active = 0;
         return 0;
     }
-    return pops_mul_q31_gain(pops_mul_q30_q31(amp, body), GUIRO_OUT_GAIN_Q16);
+    /* Output trim. The scratch is built from one-sample impulse-like teeth,
+     * so the resonators pass only a small fraction of the excitation and
+     * the raw voice peaks around a fifth of full scale, well below the sine
+     * voices. The trim lifts it to the same range as the other voices so
+     * the panel's 0.5 Additional Volume fader no longer buries it in a mix.
+     *
+     * The trim is a factor of four, and it is applied as a multiply: an
+     * arithmetic left shift is not used because the body may be negative
+     * and shifting a negative signed value is undefined. The multiply is
+     * on the int64_t result, because the trimmed voice leaves the Q31
+     * range and the mixer works on the wider value. */
+    return (int64_t)pops_mul_q30_q31(amp, body) * 4;
 }
 
 static int64_t engine_quijada(struct mp7_voice *voice)

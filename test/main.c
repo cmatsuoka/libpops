@@ -253,6 +253,52 @@ static int command_sine(void)
         }
     }
 
+    /* The interpolation runs in 32 bits, which is exact as long as the
+     * difference between two neighbouring entries stays small enough for
+     * the product with the fraction to fit an int32_t. Check the whole
+     * table, at a few fractions each, against the 64-bit form the
+     * interpolation used to use. */
+    {
+        int mismatches = 0;
+        unsigned int index;
+        unsigned int which;
+
+        for (index = 0u; index < 1024u; index++) {
+            for (which = 0u; which < 4u; which++) {
+                uint32_t frac;
+                uint32_t phase;
+                int32_t a = pops_sine_at(index);
+                int32_t b = pops_sine_at((index + 1u) & 0x3FFu);
+                int64_t reference;
+
+                if (which == 0u) {
+                    frac = 0u;
+                } else if (which == 1u) {
+                    frac = 131072u;
+                } else if (which == 2u) {
+                    frac = 262143u;
+                } else {
+                    frac = 65537u;
+                }
+                phase = (index << 18) | frac;
+                reference = ((int64_t)a * 262144 +
+                             (int64_t)(b - a) * (int64_t)frac +
+                             (1 << 17)) >> 18;
+
+                if ((int32_t)pops_sine_interp(phase) != (int32_t)reference) {
+                    mismatches++;
+                }
+            }
+        }
+        if (mismatches != 0) {
+            printf("FAIL: the 32-bit sine interpolation differs from the "
+                   "64-bit form at %d points\n", mismatches);
+            failures++;
+        } else {
+            ok("the 32-bit sine interpolation matches the 64-bit form");
+        }
+    }
+
     {
          const char *table = (const char *)pops_sine;
         const char *ctx_start = (const char *)ctx;
@@ -3053,6 +3099,31 @@ static int command_mixer(void)
         fail("pan 1.0 is not hard right");
     } else {
         ok("pan 1.0 sends a voice hard right");
+    }
+
+    /* The pan is folded into the voice's gain, so the two channel
+     * coefficients carry the loudest voice the mixer can be given: the
+     * Level of 1.0, the trim of 1.0, the Balance of 1.8, the instrument
+     * gain of 2.0 and the accent of 2.0, which is 7.2 times unity. The
+     * coefficient has to fit an int32_t, and its 64-bit product with a
+     * voice sample has to fit an int64_t: the noise engine's soft clip
+     * hands the mixer a sample that is ten times full scale. */
+    {
+        const int32_t max_gain_q16 = 471859; /* 7.2 in Q16 units */
+        const int64_t max_sample = (int64_t)INT32_MAX * 10;
+        int32_t left = 0;
+        int32_t right = 0;
+
+        pops_mixer_pan_coefficients(max_gain_q16, 0, &left, &right);
+
+        if ((left <= 0) || (right != 0) ||
+            ((int64_t)left > (INT64_MAX / max_sample))) {
+            printf("FAIL: the folded pan coefficients do not leave room for "
+                   "the loudest voice (left %d)\n", (int)left);
+            failures++;
+        } else {
+            ok("the folded pan coefficients leave room for the loudest voice");
+        }
     }
 
     /* A per-instrument pan moves its own voice only. */

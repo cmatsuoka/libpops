@@ -273,9 +273,12 @@ void pops_process(pops_context ctx, int16_t *stereo_out, size_t frames)
                 continue;
             }
 
-            sample = pops_mul_q31_gain(sample, c->voice_gain_q16[instr]);
-            left = pops_mixer_pan_left(sample, voice->pan_q16);
-            right = pops_mixer_pan_right(sample, voice->pan_q16);
+            /* The voice's gain and its pan are one coefficient per
+             * channel, so the sample is scaled once per channel instead of
+             * once for the gain and once more for the pan. The
+             * coefficients are Q25. */
+            left = (sample * (int64_t)c->voice_gain_l_q25[instr]) >> 25;
+            right = (sample * (int64_t)c->voice_gain_r_q25[instr]) >> 25;
             sum_left += left;
             sum_right += right;
 

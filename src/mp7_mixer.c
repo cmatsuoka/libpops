@@ -122,16 +122,32 @@ int32_t pops_mixer_balance_gain_q16(const struct pops_mixer *mixer,
     return POPS_Q16_ONE;
 }
 
-/* Linear pan law: pan 0 is hard left, pan 65536 is hard right, 32768 is
- * center (half the signal into each channel). */
-int64_t pops_mixer_pan_left(int64_t sample_q31, int32_t pan_q16)
+/* The pan of a voice, as the two channel coefficients.
+ *
+ * Linear pan law: pan 0 is hard left, pan 65536 is hard right, 32768 is
+ * center (half the signal into each channel). The coefficients carry the
+ * voice's gain as well, so the per-sample path scales the sample once per
+ * channel instead of once for the gain and once more for the pan.
+ *
+ * The coefficients are Q25. The gain and the pan are both Q16, so their
+ * product needs more than 32 bits at Q16, and Q25 is the most that leaves
+ * room for the 64-bit product with a voice sample: the noise engine's soft
+ * clip hands the mixer ten times full scale, and the loudest voice the
+ * mixer can be given is 7.2 times unity, so the sample and the coefficient
+ * have to stay inside an int64_t when they are multiplied.
+ *
+ * Folding the two factors into one coefficient rounds once instead of once
+ * per factor, so off-center pan the output can differ from applying the gain
+ * and then the pan by a few LSB. At the default center pan the folded
+ * coefficient is exact and the output is identical. */
+void pops_mixer_pan_coefficients(int32_t gain_q16,
+                                  int32_t pan_q16,
+                                  int32_t *left_q25,
+                                  int32_t *right_q25)
 {
-    return (sample_q31 * (int64_t)(POPS_Q16_ONE - pan_q16)) >> 16;
-}
-
-int64_t pops_mixer_pan_right(int64_t sample_q31, int32_t pan_q16)
-{
-    return (sample_q31 * (int64_t)pan_q16) >> 16;
+    *left_q25 = (int32_t)(((int64_t)gain_q16 *
+                           (int64_t)(POPS_Q16_ONE - pan_q16)) >> 7);
+    *right_q25 = (int32_t)(((int64_t)gain_q16 * (int64_t)pan_q16) >> 7);
 }
 
 /* Apply the master gain (0.5 * Volume) and convert Q31 -> Q15 with rounding
