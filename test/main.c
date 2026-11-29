@@ -2205,11 +2205,11 @@ static int command_user(void)
         mp7_init(ctx, sample_rate);
         {
             if (ctx->voices[POPS_INSTR_COWBELL].amp_env.decay_coef !=
-                pops_env_coef_us(50000u, sample_rate)) {
+                pops_env_coef_us(90000u, sample_rate)) {
                 fail("the 1.0 decay did not leave the Cowbell at its factory decay");
             }
             if (ctx->voices[POPS_INSTR_COWBELL].aux_env.decay_coef !=
-                pops_env_coef_us(4000u, sample_rate)) {
+                pops_env_coef_us(7000u, sample_rate)) {
                 fail("the 1.0 decay did not leave the Cowbell's short tone alone");
             }
 
@@ -2343,21 +2343,21 @@ static int command_user(void)
             struct pops_osc osc;
 
             pops_set_instr_tune(ctx, POPS_INSTR_COWBELL, 2 * POPS_Q16_ONE);
-            pops_osc_set_freq(&osc, 1720u, sample_rate);
+            pops_osc_set_freq(&osc, 1724u, sample_rate);
             if (ctx->voices[POPS_INSTR_COWBELL].body_osc.inc != osc.inc) {
                 fail("the doubled tuning did not move the Cowbell's low tone");
             }
-            pops_osc_set_freq(&osc, 9200u, sample_rate);
+            pops_osc_set_freq(&osc, 9736u, sample_rate);
             if (ctx->voices[POPS_INSTR_COWBELL].aux_osc.inc != osc.inc) {
                 fail("the doubled tuning did not move the Cowbell's high tone");
             }
 
             pops_set_instr_tune(ctx, POPS_INSTR_COWBELL, POPS_Q16_ONE / 2);
-            pops_osc_set_freq(&osc, 430u, sample_rate);
+            pops_osc_set_freq(&osc, 431u, sample_rate);
             if (ctx->voices[POPS_INSTR_COWBELL].body_osc.inc != osc.inc) {
                 fail("the halved tuning did not move the Cowbell's low tone");
             }
-            pops_osc_set_freq(&osc, 2300u, sample_rate);
+            pops_osc_set_freq(&osc, 2434u, sample_rate);
             if (ctx->voices[POPS_INSTR_COWBELL].aux_osc.inc != osc.inc) {
                 fail("the halved tuning did not move the Cowbell's high tone");
             }

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Faster per-sample path, same audio.
+Faster per-sample path, cowbell sound adjusted.
 
 - The pan is folded into the voice's gain, so a voice sample is scaled once
   per channel instead of three times per voice
@@ -10,12 +10,7 @@ Faster per-sample path, same audio.
   output trim, are shifts instead of multiplies
 - The sine interpolation and the Q15 to Q31 conversion run in 32 bits
 - The band-pass skips the term its zero middle coefficient makes zero
-
-At the default center pan the rendered audio is unchanged: a render of the
-fifteen instruments and a ten-rhythm selection comes out sample for sample
-identical, and so does the same render at the loudest settings the mixer can
-be given. Off-center pan folds the gain and the pan into one coefficient and
-rounds once instead of twice, so the output can differ by a few LSB there.
+- Cowbell instrument calibrated to match the reference.
 
 ## 0.7.0 (2026-11-28)
 

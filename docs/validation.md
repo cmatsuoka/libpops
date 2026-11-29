@@ -152,7 +152,7 @@ render, so its columns are unchanged.
 | small_bongo | tonal | 8 | 625 / 625 | 618 / 625 | -1 | 25 / 25 | 3.73 | 0.299 |
 | large_bongo | tonal | 8 | 404 / 404 | 401 / 404 | +1 | 65 / 65 | 2.97 | 0.184 |
 | conga | tonal | 8 | 195 / 195 | 197 / 195 | +3 | 170 / 160 | 2.23 | 0.021 |
-| cowbell | tonal | 8 | 862 / 860 | 784 / 860 | -5 | 44 / 35 | 4.66 | 0.496 |
+| cowbell | tonal | 8 | 862 / 862 | 783 / 863 | -1 | 40 / 40 | 4.61 | 0.503 |
 | claves | tonal | 8 | 2237 / 2237 | 2201 / 2237 | -0 | 15 / 10 | 5.63 | 0.233 |
 | hihat | noise | 8 | 9231 / 7902 | 9306 / 9241 | -254 | 34 / 35 | 3.01 | 0.171 |
 | rimshot | tonal | 8 | 1244 / 1247 | 1265 / 1244 | +4 | 5 / 5 | 0.00 | 0.824 |
@@ -166,7 +166,7 @@ render, so its columns are unchanged.
 
 - **Tonal pitch**: every tonal voice is now within 11 cents of the averaged
   reference takes (bass -11, small bongo -1, large bongo +1, conga +3,
-  cowbell -5, claves 0, rimshot +4). The bass was retuned from 59 to 60 Hz.
+  cowbell -1, claves 0, rimshot +4). The bass was retuned from 59 to 60 Hz.
   The ratchet voices are +175 cents (guiro) and +9 cents (quijada), but the
   guiro's peak is a tooth resonance and is not a reliable pitch.
 - **Noise color**: the energy centroids agree within about 2% for Snare 1,
@@ -199,9 +199,8 @@ render, so its columns are unchanged.
   library voice is a tuned 1247 Hz stroke. Pitch matches within 4 cents, but
   the spectral shape differs (mean L1 0.824, range 0.713–1.024 over the
   takes), because the sample is only 20 ms long and its energy is spread.
-- **Cowbell and Claves decay**: T20 is shorter in libpops (35 vs 44 ms averaged
-  for the Cowbell, 10 vs 15 ms for the Claves), which shows up as the largest
-  envelope distances among the short tonal voices.
+- **Claves decay**: T20 is shorter in libpops (10 vs 15 ms averaged), which
+  shows up as the largest envelope distance among the short tonal voices.
 - **Guiro and Quijada envelope**: the 10.4 and 12.0 dB figures are not a
   like-for-like decay comparison. The reference takes carry their own long
   tails and the single-trigger libpops render uses a fixed 0.3 s Guiro gate;
@@ -229,7 +228,7 @@ is the time from the onset to −60 dB relative to the peak.
 | small_bongo (`rr4`) | 4–16 kHz attack, 30–38 dB above libpops | — | sample 0.06 s vs libpops 0.03 s; high-frequency attack gone in about 10 ms |
 | large_bongo (`rr3`) | 1–16 kHz harmonics and <100 Hz body | — | sample 0.16 s vs libpops 0.09 s; upper harmonics decay first |
 | conga (`rr5`) | 0.5–16 kHz harmonic series, 28–36 dB above libpops | — | sample 0.60 s vs libpops 0.23 s; harmonic series persists much longer |
-| cowbell (`rr0`) | <250 Hz body; 4–16 kHz partials, 17–38 dB above libpops | — | sample 0.25 s vs libpops 0.05 s; sample rings, libpops is a short 860 Hz blip |
+| cowbell (`rr0`) | <250 Hz body (24% of energy vs 0) and the broadband strike; 4–16 kHz partials still 16 dB above libpops | the 4868 Hz short mode is now present (level 2 ×4) | sample 0.25 s vs libpops 0.09 s; both carry the 862 Hz ring at matching decay, libpops cannot make the strike's first 6 ms |
 | claves (`rr4`) | <250 Hz body and weak high partials | — | sample 0.05 s vs libpops 0.012 s; both short, libpops shorter |
 | hihat (`rr1`) | 4–8 kHz (34.7% vs 30.7%) | 8–16 kHz (66.3% vs 62.2%) | sample 0.08 s vs libpops 0.05 s; libpops is shorter and slightly brighter |
 | rimshot (`rr5`) | 8–16 kHz (+16 dB) and <100 Hz | 0.25–1 kHz (−7 to −12 dB) | sample 20 ms vs libpops 2 ms; libpops is a near-instantaneous 1–2 kHz click |

@@ -93,8 +93,14 @@ static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
     { MP7_ENGINE_SINE_AD  ,      404u,    0u,  0u,       0u,  1000u,  92000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Conga */
     { MP7_ENGINE_SINE_AD  ,      195u,    0u,  0u,       0u,  1000u, 250000u,    0u,    0u,    0u,     0,     0,     0 },
-    /* Cowbell */
-    { MP7_ENGINE_DUAL_TONE,      860u, 4600u,  0u,       0u,  1000u,  50000u, 4000u,    0u,    0u, 65536,     0,     0 },
+    /* Cowbell: the reference recording rings on 862 Hz (tau 31.5 ms,
+     * T20 73 ms) over a short 4868 Hz mode. The mode's own line decays in
+     * about 2.7 ms and the strike burst that hides it reads for about
+     * 8.5 ms, which is the decay2 the tone keeps. The engine cannot make
+     * the strike burst, so level 2 raises the high tone to the share the
+     * burst holds in the normalized recording (about 4:1 against the
+     * ring) instead of the line's quieter true level. */
+    { MP7_ENGINE_DUAL_TONE,      862u, 4868u,  0u,       0u,  1000u,  90000u,  7000u,   0u,    0u, 262144,     0,     0 },
     /* Claves */
     { MP7_ENGINE_SINE_AD  ,     2237u,    0u,  0u,       0u,  1000u,  12000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Hihat */
