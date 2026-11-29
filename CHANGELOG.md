@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (2026-11-29)
 
 Faster per-sample path, cowbell sound adjusted.
 
@@ -9,7 +9,7 @@ Faster per-sample path, cowbell sound adjusted.
 - The half-level trims of the cowbell and the two bongos, and the guiro's
   output trim, are shifts instead of multiplies.
 - The sine interpolation and the Q15 to Q31 conversion run in 32 bits
-- The band-pass skips the term its zero middle coefficient makes zero
+- Skip the biquad and band-pass terms when the coefficient is zero.
 - Cowbell instrument calibrated to match the reference.
 
 ## 0.7.0 (2026-11-28)

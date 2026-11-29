@@ -28,7 +28,7 @@ extern "C" {
  * The plain integer constants keep POPS_VERSION_NUMBER usable in #if. */
 #define POPS_VERSION_MAJOR 0
 #define POPS_VERSION_MINOR 7
-#define POPS_VERSION_PATCH 0
+#define POPS_VERSION_PATCH 1
 #define POPS_VERSION_NUMBER \
     ((POPS_VERSION_MAJOR << 16) | (POPS_VERSION_MINOR << 8) | POPS_VERSION_PATCH)
 
