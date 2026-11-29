@@ -211,54 +211,19 @@ has a high-pass, which the cut-off does not move: its factory value of
 500 Hz removes the low end of the noise, and opening a high-pass past
 the band-pass would only dull the sound instead of opening it up.
 
-The two Cymbals are the other end of the chain: their band-pass is fixed
-at its factory centre (6200 Hz for Cymbal 1 and 6400 Hz for Cymbal 2), so
-the high-pass is the tone control of their voice.
-`pops_set_instr_highpass()` moves it over 1400..5500 Hz. The floor is the
-lower factory corner, so a host can restore either factory sound and
-fatten it further; the ceiling stays below both band-pass centres, so the
-high-pass can never reach the band-pass. The factory corners are 1800 Hz
-for Cymbal 1 and 1400 Hz for Cymbal 2. Lowering the high-pass lets more of
-the low band through and fattens the splash. The Snares, the Hihat and the
-Tambourine keep their high-passes fixed, so a call for those instruments is
-ignored.
-
 The tuning multiplier transposes an instrument: 65536 is the factory
 pitch, 131072 is an octave up, 32768 is an octave down, and the setter
-clamps the range to 0.5..2.0. It scales what is pitched in the voice:
-the body oscillator of every instrument, the second tone of the Cowbell
-as well, and, in the noise voices, the band-pass centre
-composed with the cut-off (the Cymbal and the Tambourine, which have no
-cut-off, use their factory band-pass) and the high-pass. The noise
-voices' high-passes follow the tuning so that the voice transposes
-whole: the Snare 1, Snare 2 and Hihat high-passes sit far below their
-band-passes and go along inaudibly, while the Cymbal and the Tambourine
-carry theirs close to or above their band-pass and hold their character
-at every setting. The stored high-pass is the corner at the factory
-pitch, so the Cymbal's corner moves with the multiplier the same way
-its band-pass does. The Guiro's ratchet and the Quijada's click clock are
-timing, not pitch, and stay at the factory rate. A note that is
-sounding follows the change, and a scaled centre or high-pass is
-limited to two fifths of the sample rate like the cut-offs are.
-None of them costs anything per sample: the accent is folded into the gain
-the mixer already applies to a voice, and the others only recompute
-coefficients between blocks.
+clamps the range to 0.5..2.0. The Guiro's ratchet and the Quijada's
+click clock are timing, not pitch, and stay at the factory rate.
 
 `pops_get_instr_decay()`, `pops_get_instr_cutoff()`,
 `pops_get_instr_highpass()` and `pops_get_instr_tune()` read the values
 back. The high-pass getter returns 0 for an instrument that has no
-*settable* high-pass: the Tambourine, the Hihat and the Snares have one,
-but it is not theirs to change.
-
-The cut-offs are also limited to two fifths of the sample rate, because a
-biquad is only stable below Nyquist. At 44100 Hz that limit is above
-15000 Hz, so the whole documented range is available at the default rate.
-The high-passes are limited the same way, and at 44100 Hz the limit is
-above their 5500 Hz ceiling.
+*settable* high-pass.
 
 `pops_reset()` restores the factory defaults for all of them.
 
-## Reverb
+## Effects
 
 Build with `-DLIBPOPS_FX_REVERB` to compile the optional stereo reverb. It is
 a send effect: every instrument has its own send level, and the wet return is

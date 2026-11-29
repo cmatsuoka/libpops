@@ -1,13 +1,17 @@
 # Validation report
 
-This report compares libpops against two independent references:
+This report compares libpops against independent references:
 
 - **Sound**: the Forgotten Keys Univox SR-95 / Keio MP-7 sample collection,
   recorded in 24-bit 44.1 kHz WAV format. All comparisons use the first
   round-robin take (`rr0`) of each instrument.
-- **Patterns**: the MIDI files shipped with the same collection, in
+- **Patterns (MIDI)**: the MIDI files shipped with the same collection, in
   `Univox SR-95/Patterns/`. Where the MP-7 and SR-95 files differ, the MP-7
   file is the reference, because the MP-7 is the model libpops reproduces.
+- **Patterns (manual)**: the **AVAILABLE RHYTHMS** chart in the Korg / Keio
+  Mini Pops-7 Owner's Manual, transcribed as column grids in
+  [rhythms.md](rhythms.md). The chart lists only the twelve rhythm voices, not
+  the three *(additional)* sounds.
 
 libpops is the default extended build (`LIBPOPS_EXTRA`), rendering at 44100 Hz.
 
@@ -85,10 +89,12 @@ Guiro Long) are therefore compared with the columns where the library gate
 **opens** — a transition into a run of Guiro cells — rather than with every
 Guiro cell.
 
-Several MIDI files are only one bar or a fraction of a cycle. The table
-reports the fraction of the enabled columns the file covers, and only the
-covered columns are scored; hits beyond the end of a short file are not
-counted as missing.
+Several MIDI files are only one bar or a fraction of a cycle. Only the columns
+a file actually covers are scored; hits beyond the end of a short file are not
+counted as missing. The `compared` column is therefore the number of events in
+the part of the cycle the file spans, not the size of the whole pattern. The
+`accuracy` column is `match / compared`, the share of scored events that agree
+between the reference and libpops.
 
 ## Sound results
 
@@ -150,32 +156,32 @@ counted as missing.
 
 ## Pattern results
 
-| MIDI file | libpops rhythm | coverage | compared | match | extra | missing |
-|---|---|---:|---:|---:|---:|---:|
-| `Waltz.MID` | Waltz | 44% | 16 | 14 | 1 | 1 |
-| `Samba.MID` | Samba | 95% | 61 | 61 | 0 | 0 |
-| `Mambo.MID` | Mambo | 45% | 33 | 32 | 1 | 0 |
-| `Rumba.MID` | Rumba | 95% | 73 | 73 | 0 | 0 |
-| `Tango.MID` | Tango | 45% | 25 | 25 | 0 | 0 |
-| `BossaNova (MP-7).MID` | Bossanova | 95% | 59 | 59 | 0 | 0 |
-| `Rock 1.MID` | Rock 1 | 45% | 29 | 28 | 0 | 1 |
-| `Rock 3.MID` | Rock 3 | 45% | 33 | 32 | 0 | 1 |
-| `March 2-4.MID` | March 2/4 | 48% | 19 | 17 | 0 | 2 |
-| `Swing.MID` | Swing | 48% | 27 | 27 | 0 | 0 |
-| `Jazz Waltz.MID` | Jazz Waltz | 44% | 17 | 15 | 1 | 1 |
-| `Meringue.MID` | Meringue | 95% | 61 | 61 | 0 | 0 |
-| `Cha Cha.MID` | Cha-Cha | 95% | 67 | 67 | 0 | 0 |
-| `Beguine (MP-7).MID` | Beguine | 45% | 35 | 35 | 0 | 0 |
-| `Habenera.MID` | Habanera | 45% | 24 | 24 | 0 | 0 |
-| `Slow Rock (MP-7).MID` | Slow Rock | 48% | 33 | 31 | 0 | 2 |
-| `Rock 2.MID` | Rock 2 | 45% | 29 | 29 | 0 | 0 |
-| `Rock 4.MID` | Rock 4 | 45% | 33 | 30 | 1 | 2 |
-| `March 6-8.MID` | March 6/8 | 48% | 27 | 25 | 0 | 2 |
-| `Latin Swing.MID` | Latin Swing | 48% | 27 | 27 | 0 | 0 |
-| `Beguine & Slow Rock (MP-7).MID` | Beguine + Slow Rock | 48% | 44 | 42 | 0 | 2 |
-| `Rumba & BossaNova (MP-7).MID` | Rumba + Bossanova | 95% | 82 | 82 | 0 | 0 |
+### Forgotten Keys MIDI pattern comparison
 
-### Summary
+| MIDI file | libpops rhythm | compared | match | extra | missing | accuracy |
+|---|---|---:|---:|---:|---:|---:|
+| `Waltz.MID` | Waltz | 16 | 14 | 1 | 1 | 87.5% |
+| `Samba.MID` | Samba | 61 | 61 | 0 | 0 | 100.0% |
+| `Mambo.MID` | Mambo | 33 | 32 | 1 | 0 | 97.0% |
+| `Rumba.MID` | Rumba | 73 | 73 | 0 | 0 | 100.0% |
+| `Tango.MID` | Tango | 25 | 25 | 0 | 0 | 100.0% |
+| `BossaNova (MP-7).MID` | Bossanova | 59 | 59 | 0 | 0 | 100.0% |
+| `Rock 1.MID` | Rock 1 | 29 | 28 | 0 | 1 | 96.6% |
+| `Rock 3.MID` | Rock 3 | 33 | 32 | 0 | 1 | 97.0% |
+| `March 2-4.MID` | March 2/4 | 19 | 17 | 0 | 2 | 89.5% |
+| `Swing.MID` | Swing | 27 | 27 | 0 | 0 | 100.0% |
+| `Jazz Waltz.MID` | Jazz Waltz | 17 | 15 | 1 | 1 | 88.2% |
+| `Meringue.MID` | Meringue | 61 | 61 | 0 | 0 | 100.0% |
+| `Cha Cha.MID` | Cha-Cha | 67 | 67 | 0 | 0 | 100.0% |
+| `Beguine (MP-7).MID` | Beguine | 35 | 35 | 0 | 0 | 100.0% |
+| `Habenera.MID` | Habanera | 24 | 24 | 0 | 0 | 100.0% |
+| `Slow Rock (MP-7).MID` | Slow Rock | 33 | 31 | 0 | 2 | 93.9% |
+| `Rock 2.MID` | Rock 2 | 29 | 29 | 0 | 0 | 100.0% |
+| `Rock 4.MID` | Rock 4 | 33 | 30 | 1 | 2 | 90.9% |
+| `March 6-8.MID` | March 6/8 | 27 | 25 | 0 | 2 | 92.6% |
+| `Latin Swing.MID` | Latin Swing | 27 | 27 | 0 | 0 | 100.0% |
+| `Beguine & Slow Rock (MP-7).MID` | Beguine + Slow Rock | 44 | 42 | 0 | 2 | 95.5% |
+| `Rumba & BossaNova (MP-7).MID` | Rumba + Bossanova | 82 | 82 | 0 | 0 | 100.0% |
 
 Across the 20 single rhythms and the two combined files, **836 of 854
 compared events match** (precision 0.995, recall 0.984). Four events are
@@ -191,12 +197,50 @@ ticks land on the same 6-columns-per-beat grid, and the disabled columns are
 skipped just as the library does. The combined files confirm the OR/AND
 composition rule.
 
-### Manual comparison
+### Minipops Owner's Manual comparison
 
 The manual's **AVAILABLE RHYTHMS** chart was compared with the MIDI files and
 the library grid. Where the manual and the MIDI agree and libpops differed,
-libpops was changed to match them. The remaining row differences are cases
-where the manual agrees with the library and the MIDI file differs:
+libpops was changed to match them.
+
+The direct manual-versus-library check is in the table below. Each transcribed
+figure in [rhythms.md](rhythms.md) is one repeating unit; it is repeated to the
+library's full 64-column cycle and compared column for column with the composed
+pattern, restricted to the twelve voices the chart lists. `figure` is the
+printed length in columns; its repeat sign fills the rest of the cycle.
+`tools/validate_manual.py` produces the table.
+
+| Rhythm (manual) | libpops rhythm | figure | compared | match | extra | missing | accuracy |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Waltz | Waltz | 32 | 8 | 8 | 0 | 0 | 100.0% |
+| Samba | Samba | 64 | 31 | 31 | 0 | 0 | 100.0% |
+| Mambo | Mambo | 32 | 34 | 34 | 0 | 0 | 100.0% |
+| Rumba | Rumba | 64 | 43 | 43 | 0 | 0 | 100.0% |
+| Tango | Tango | 32 | 20 | 20 | 0 | 0 | 100.0% |
+| Bossanova | Bossanova | 64 | 29 | 29 | 0 | 0 | 100.0% |
+| Rock 1 | Rock 1 | 32 | 28 | 28 | 0 | 0 | 100.0% |
+| Rock 3 | Rock 3 | 32 | 36 | 36 | 0 | 0 | 100.0% |
+| March 2/4 | March 2/4 | 16 | 8 | 8 | 0 | 0 | 100.0% |
+| Swing | Swing | 32 | 24 | 24 | 0 | 0 | 100.0% |
+| Jazz Waltz | Jazz Waltz | 32 | 10 | 10 | 0 | 0 | 100.0% |
+| Meringue | Meringue | 64 | 31 | 31 | 0 | 0 | 100.0% |
+| Cha-Cha | Cha-Cha | 64 | 37 | 37 | 0 | 0 | 100.0% |
+| Beguine | Beguine | 32 | 40 | 40 | 0 | 0 | 100.0% |
+| Habanera | Habanera | 32 | 18 | 18 | 0 | 0 | 100.0% |
+| Slow Rock | Slow Rock | 16 | 36 | 36 | 0 | 0 | 100.0% |
+| Rock 2 | Rock 2 | 32 | 28 | 28 | 0 | 0 | 100.0% |
+| Rock 4 | Rock 4 | 32 | 34 | 34 | 0 | 0 | 100.0% |
+| March 6/8 | March 6/8 | 16 | 24 | 24 | 0 | 0 | 100.0% |
+| Latin Swing | Latin Swing | 32 | 24 | 24 | 0 | 0 | 100.0% |
+
+Across the twenty single rhythms, **543 of 543 compared events match** (no
+extra or missing hit) on the twelve chart voices, and every `Enable` row in the
+transcription agrees with the library's step-enable mask. The chart is notation,
+not a column dump, so this check rests on the transcription; the manual's three
+*(additional)* sounds have no row and are not part of it.
+
+The remaining row differences are cases where the manual agrees with the
+library and the MIDI file differs:
 
 - **Mambo**: the MIDI has an extra Bass hit at column 24 that the manual does
   not show.
@@ -247,10 +291,10 @@ its Beguine grid are the ones being checked.
 ## Open questions
 
 - The MIDI files are short demonstration sequences, not full pattern dumps:
-  most cover only one bar (44-48% of a cycle) and the longest cover about one
-  cycle. The row-level differences listed above are measured over the covered
-  columns only; a full-cycle export would settle whether the remaining Mambo
-  and Rock rows are reference differences or edits in the demo sequences.
+  most cover only one bar and the longest cover about one cycle. The row-level
+  differences listed above are measured over the covered columns only; a
+  full-cycle export would settle whether the remaining Mambo and Rock rows are
+  reference differences or edits in the demo sequences.
 - The reference Guiro Short/Long split has no direct libpops equivalent; the
   library models one gated Guiro voice. The pattern check therefore compares
   gate openings, which is the behaviour the sequencer actually implements.
