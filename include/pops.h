@@ -592,9 +592,9 @@ int32_t pops_get_accent_gain(const void *ctx);
  *
  * 1.0 is the factory decay, and it is the default for every
  * instrument. Values below 1.0 shorten the decay; values above 1.0
- * lengthen it. On the dual-tone instruments the multiplier scales both
- * tones' decays together, so the instrument keeps its shape. Clamped
- * to 0.2..5.0.
+ * lengthen it. On a dual-tone instrument (the Cowbell) the multiplier
+ * scales both tones' decays together, so the instrument keeps its
+ * shape. Clamped to 0.2..5.0.
  *
  * A note that is already sounding is not cut off: it keeps playing and
  * decays at the new rate from the next sample. */
@@ -623,7 +623,7 @@ int32_t pops_get_instr_decay(const void *ctx, pops_instr instr);
  * Snare 1, 2400 Hz for the Snare 2 and 10000 Hz for the Hihat.
  *
  * The Hihat also has a high-pass, which the cut-off does not move: its
- * factory value is 1000 Hz, it removes the low end of the noise, and
+ * factory value is 500 Hz, it removes the low end of the noise, and
  * moving it above the band-pass would only dull the sound instead of
  * opening it up.
  *

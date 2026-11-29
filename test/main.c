@@ -590,19 +590,19 @@ static int command_noise(void)
         }
     }
 
-    /* The Hihat has no Highpass control; its high-pass is fixed at 1000 Hz. */
+    /* The Hihat has no Highpass control; its high-pass is fixed at 500 Hz. */
     {
         struct pops_biquad expected;
          const struct pops_biquad *actual = &ctx->voices[POPS_INSTR_HIHAT].highpass;
 
         mp7_init(ctx, POPS_DEFAULT_SAMPLE_RATE);
-         pops_biquad_set_highpass(&expected, 1000u, POPS_DEFAULT_SAMPLE_RATE);
+         pops_biquad_set_highpass(&expected, 500u, POPS_DEFAULT_SAMPLE_RATE);
         if ((actual->b0 != expected.b0) || (actual->b1 != expected.b1) ||
             (actual->b2 != expected.b2) || (actual->a1 != expected.a1) ||
             (actual->a2 != expected.a2)) {
-            fail("Hihat high-pass is not fixed at 1000 Hz");
+            fail("Hihat high-pass is not fixed at 500 Hz");
         } else {
-            ok("Hihat high-pass is fixed at 1000 Hz");
+            ok("Hihat high-pass is fixed at 500 Hz");
         }
     }
 
@@ -1985,7 +1985,7 @@ static int command_user(void)
             }
         }
 
-        /* Hihat band-pass frequency. The high-pass stays at 1000 Hz. */
+        /* Hihat band-pass frequency. The high-pass stays at 500 Hz. */
         mp7_init(ctx, sample_rate);
         {
             int32_t default_b0 = ctx->voices[POPS_INSTR_HIHAT].bandpass.b0;
@@ -2152,10 +2152,10 @@ static int command_user(void)
 
         /* The decay scales the factory decay of every instrument that has
          * one, engine by engine. The untouched Cowbell identity, the 170 ms
-         * Bass, the 400 ms + 4 ms Conga pair, the 420 ms Quijada body (with
-         * its 1.23 s rattle tail) and the 720 ms + 3 s Cymbal 1 pair cover the
-         * sine, dual-tone, Quijada and noise engines; the snare and the
-         * Hihat cover the noise engine above. */
+         * Bass, the 250 ms Conga, the 420 ms Quijada body (with its 1.23 s
+         * rattle tail) and the 720 ms + 3 s Cymbal 1 pair cover the sine,
+         * dual-tone, Quijada and noise engines; the snare and the Hihat cover
+         * the noise engine above. */
         mp7_init(ctx, sample_rate);
         {
             if (ctx->voices[POPS_INSTR_COWBELL].amp_env.decay_coef !=
@@ -2175,12 +2175,8 @@ static int command_user(void)
 
             pops_set_instr_decay(ctx, POPS_INSTR_CONGA, POPS_Q16_ONE / 2);
             if (ctx->voices[POPS_INSTR_CONGA].amp_env.decay_coef !=
-                pops_env_coef_us(200000u, sample_rate)) {
+                pops_env_coef_us(125000u, sample_rate)) {
                 fail("halving the Conga decay did not halve its body decay");
-            }
-            if (ctx->voices[POPS_INSTR_CONGA].aux_env.decay_coef !=
-                pops_env_coef_us(2000u, sample_rate)) {
-                fail("halving the Conga decay did not halve its strike decay");
             }
 
             pops_set_instr_decay(ctx, POPS_INSTR_QUIJADA, 2 * POPS_Q16_ONE);
@@ -2339,7 +2335,7 @@ static int command_user(void)
 
         /* The noise voices have no oscillator: the tuning scales the
          * band-pass centre, composed with the cut-off, and moves the
-         * high-pass with it. The 102, 512 and 154 resonances mirror the
+         * high-pass with it. The 102, 256 and 410 resonances mirror the
          * Snare 1, Hihat and Cymbal 1 rows of the voice table. */
         mp7_init(ctx, sample_rate);
         {
@@ -2374,7 +2370,7 @@ static int command_user(void)
             {
                 uint32_t limit = (uint32_t)(((uint64_t)sample_rate * 2u) / 5u);
 
-                pops_biquad_set_bandpass(&oracle, limit, 512u, sample_rate);
+                pops_biquad_set_bandpass(&oracle, limit, 256u, sample_rate);
                 if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_HIHAT].bandpass,
                                          &oracle)) {
                     fail("the doubled Hihat tuning was not limited to the rate");
@@ -2382,7 +2378,7 @@ static int command_user(void)
             }
 
             pops_set_instr_tune(ctx, POPS_INSTR_HIHAT, POPS_Q16_ONE / 2);
-            pops_biquad_set_bandpass(&oracle, 5000u, 512u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 5000u, 256u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_HIHAT].bandpass,
                                      &oracle)) {
                 fail("the halved tuning did not move the Hihat band-pass down");
@@ -3376,7 +3372,7 @@ static int command_mixer(void)
         static const pops_instr trimmed[3] = {
             POPS_INSTR_COWBELL, POPS_INSTR_SMALL_BONGO, POPS_INSTR_LARGE_BONGO
         };
-        /* An instrument of the same engine that carries no trim. */
+        /* An instrument that carries no half-level trim. */
         static const pops_instr plain[3] = {
             POPS_INSTR_CONGA, POPS_INSTR_BASS, POPS_INSTR_CLAVES
         };

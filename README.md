@@ -203,12 +203,12 @@ The accent gain applies to user-pattern columns that set the
 takes effect on the notes triggered after it. The decay controls scale the
 factory decay time of every instrument that has one: all of them but the
 Guiro, whose length is the gate the rhythm holds open rather than a decay.
-On the Conga and the Cowbell the multiplier scales both tones' decays
-together, so the instrument keeps its shape. A note that is already
+On the Cowbell the multiplier scales both tones' decays together, so the
+instrument keeps its shape. A note that is already
 sounding keeps playing and decays at the new rate. The cut-offs move the
 band-pass centre of the instrument, for all three of them. The Hihat also
 has a high-pass, which the cut-off does not move: its factory value of
-1000 Hz removes the low end of the noise, and opening a high-pass past
+500 Hz removes the low end of the noise, and opening a high-pass past
 the band-pass would only dull the sound instead of opening it up.
 
 The two Cymbals are the other end of the chain: their band-pass is fixed
@@ -226,8 +226,8 @@ ignored.
 The tuning multiplier transposes an instrument: 65536 is the factory
 pitch, 131072 is an octave up, 32768 is an octave down, and the setter
 clamps the range to 0.5..2.0. It scales what is pitched in the voice:
-the body oscillator of every instrument, the second tone of the Conga
-and the Cowbell as well, and, in the noise voices, the band-pass centre
+the body oscillator of every instrument, the second tone of the Cowbell
+as well, and, in the noise voices, the band-pass centre
 composed with the cut-off (the Cymbal and the Tambourine, which have no
 cut-off, use their factory band-pass) and the high-pass. The noise
 voices' high-passes follow the tuning so that the voice transposes

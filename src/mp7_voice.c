@@ -54,6 +54,32 @@ struct mp7_voice_config {
 #define SN2_TAIL_Q16   2764
 #define QUIJ_TAIL_Q16  6187
 
+/* Output trim per instrument, Q16, applied on top of the mixer gains.
+ *
+ * The 0.7.0 recalibration changed the band-pass Q, the high-pass corners
+ * and the decay/tail shape of a few noise voices, which moved their output
+ * level as well as their timbre. These trims restore the 0.6.1 loudness
+ * while keeping the new shapes, measured as the RMS of a single hit over
+ * its full tail. Only the three voices that moved the most carry a trim;
+ * every other instrument stays at unity. */
+static const int32_t voice_trim_q16[POPS_INSTR_COUNT] = {
+    POPS_Q16_ONE,   /* Bass */
+    POPS_Q16_ONE,   /* Snare 1 */
+    44815,          /* Snare 2: -3.3 dB */
+    POPS_Q16_ONE,   /* Small Bongo */
+    POPS_Q16_ONE,   /* Large Bongo */
+    POPS_Q16_ONE,   /* Conga */
+    POPS_Q16_ONE,   /* Cowbell */
+    POPS_Q16_ONE,   /* Claves */
+    POPS_Q16_ONE,   /* Hihat */
+    POPS_Q16_ONE,   /* Rimshot */
+    12308,          /* Cymbal 1: -14.5 dB */
+    14253,          /* Cymbal 2: -13.3 dB */
+    POPS_Q16_ONE,   /* Tambourine */
+    POPS_Q16_ONE,   /* Guiro */
+    POPS_Q16_ONE    /* Quijada */
+};
+
 static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
     /* Bass */
     { MP7_ENGINE_SINE_AD  ,       59u,    0u,  0u,       0u,  1000u, 170000u,    0u,    0u,    0u,     0,     0,     0 },
@@ -66,13 +92,13 @@ static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
     /* Large Bongo */
     { MP7_ENGINE_SINE_AD  ,      400u,    0u,  0u,       0u,  1000u,  92000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Conga */
-    { MP7_ENGINE_DUAL_TONE,      195u, 4600u,  0u,       0u,  1000u, 400000u, 4000u,    0u,    0u, 65536,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,      195u,    0u,  0u,       0u,  1000u, 250000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Cowbell */
     { MP7_ENGINE_DUAL_TONE,      860u, 4600u,  0u,       0u,  1000u,  50000u, 4000u,    0u,    0u, 65536,     0,     0 },
     /* Claves */
     { MP7_ENGINE_SINE_AD  ,     2237u,    0u,  0u,       0u,  1000u,  12000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Hihat */
-    { MP7_ENGINE_NOISE    ,  HIHAT_BP,    0u,  0u, HIHAT_HP, 10000u,  40000u,    0u,    0u,  512u,     0,     0,     0 },
+    { MP7_ENGINE_NOISE    ,  HIHAT_BP,    0u,  0u, HIHAT_HP, 10000u,  40000u,    0u,    0u,  256u,     0,     0,     0 },
     /* Rimshot */
     { MP7_ENGINE_SINE_AD  ,     1247u,    0u,  0u,       0u,  1000u,   1000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Cymbal 1 */
@@ -255,6 +281,7 @@ int32_t mp7_voice_gain_q16(const struct mp7_context_s *ctx,
 {
     int32_t gain = voice->level_q16;
 
+    gain = pops_mul_q16(gain, voice_trim_q16[voice->instr]);
     gain = pops_mul_q16(gain, pops_mixer_balance_gain_q16(&ctx->mixer,
                                                              voice->balance_group));
     gain = pops_mul_q16(gain, ctx->mixer.instr_gain_q16[voice->instr]);

@@ -10,9 +10,11 @@ Recalibrated voices against reference instrument recordings.
   pass at Q 1.6), cymbal 2 (6400 Hz band-pass at Q 1.6), the guiro (each
   tooth uses a fixed tick instead of gated noise), and the quijada
   (24 Hz comparator clock matching the reference rattle's click interval).
-- Lower the Cymbal high-pass range to 1400-5500 Hz so both factory
+- Lower the cymbal high-pass range to 1400-5500 Hz so both factory
   corners (1800 and 1400 Hz) are reachable through the setter.
-- Adjust the conga decay to match the reference sample's audible tail.
+- Lower the hihat high-pass to 500 Hz and widen its band-pass to Q 1.0 so
+  its spectrum matches the reference recording below 5 kHz.
+- Retune the conga to the reference recording using a single sine voice.
 - The flash counter now also advances at the first beat of a started
   transport.
 
