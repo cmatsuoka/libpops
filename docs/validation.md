@@ -23,10 +23,12 @@ libpops is the default extended build (`LIBPOPS_EXTRA`), rendering at 44100 Hz.
 - reference samples: mono, 24-bit, full natural tail; the sample figures are
   means over the valid takes
 - libpops render: one instrument, velocity 127, factory mix, mono left
-  channel (the same tap `make_abc_comparison.py` uses)
+  channel (the same tap `make_abc_comparison.py` uses); the output stage
+  gates below about −78 dBFS, so the final 16-bit quantization floor of a
+  tail is silent
 - comparison window: each reference take's own length plus 50 ms, capped at
   8 s, so no source tail is cut at a fixed boundary
-- each take and the libpops render are peak-normalised, so absolute level is
+- each take and the libpops render are peak-normalized, so absolute level is
   not part of the comparison
 - Guiro: the library is triggered with a 0.3 s gate; the other voices are
   one-shots
@@ -53,9 +55,9 @@ comparison:
 
 ### Sound
 
-The takes are onset-aligned and compared on two normalised features:
+The takes are onset-aligned and compared on two normalized features:
 
-- **Envelope**: RMS in 10 ms windows, each take normalised to its own peak and
+- **Envelope**: RMS in 10 ms windows, each take normalized to its own peak and
   floored at -60 dB. The distance is the mean absolute difference in dB over
   the windows where both takes are above -55 dB. It is insensitive to output
   level, which differs between a recording and an integer render.
@@ -117,7 +119,7 @@ that voice; the averaged table uses the remaining takes.
 |---|---|---|
 | bass | `rr0` | FFT peak 59 Hz vs 60–61 Hz for every other take, making it about 30–50 cents flat by the table's estimator (autocorrelation puts it at 59.7 vs 60.1–60.7 Hz). This is the take that produced the old +3-cent figure. |
 | cymbal2 | `rr0` | Centroid 5860 Hz vs 6039–6118 Hz for every other take; this take is darker than all the others. |
-| guiro | `rr0` | Peak 4544 Hz vs 4097–4286 Hz for every other take. The centroid is unchanged (5202–5203 Hz), so this is a different strongest partial, not a broad colour change. |
+| guiro | `rr0` | Peak 4544 Hz vs 4097–4286 Hz for every other take. The centroid is unchanged (5202–5203 Hz), so this is a different strongest partial, not a broad color change. |
 | cymbal1 | `rr6` | T20 390 ms vs 420–475 ms and Env 3.56 dB vs 2.32–3.37 dB; clearly the fastest-decaying take. |
 
 The following deviations were noted but retained, because they are
@@ -144,52 +146,55 @@ render, so its columns are unchanged.
 
 | Voice | Kind | Takes | Peak sample / libpops | Centroid sample / libpops | Cents | T20 sample / libpops | Env dB | Spec L1 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| bass | tonal | 7 | 60 / 59 | 59 / 59 | -40 | 122 / 122 | 3.56 | 0.259 |
-| snare1 | noise | 8 | 4858 / 3988 | 5756 / 6287 | -342 | 157 / 140 | 3.31 | 0.338 |
-| snare2 | noise | 8 | 4179 / 2045 | 5142 / 5250 | -1237 | 92 / 115 | 3.93 | 0.445 |
+| bass | tonal | 7 | 60 / 60 | 59 / 60 | -11 | 122 / 120 | 3.52 | 0.123 |
+| snare1 | noise | 8 | 4858 / 4467 | 5756 / 5829 | -138 | 157 / 170 | 2.00 | 0.168 |
+| snare2 | noise | 8 | 4179 / 4000 | 5142 / 5230 | -66 | 92 / 100 | 3.55 | 0.360 |
 | small_bongo | tonal | 8 | 625 / 625 | 618 / 625 | -1 | 25 / 25 | 3.73 | 0.299 |
-| large_bongo | tonal | 8 | 404 / 400 | 401 / 400 | -16 | 65 / 65 | 2.91 | 0.618 |
+| large_bongo | tonal | 8 | 404 / 404 | 401 / 404 | +1 | 65 / 65 | 2.97 | 0.184 |
 | conga | tonal | 8 | 195 / 195 | 197 / 195 | +3 | 170 / 160 | 2.23 | 0.021 |
 | cowbell | tonal | 8 | 862 / 860 | 784 / 860 | -5 | 44 / 35 | 4.66 | 0.496 |
 | claves | tonal | 8 | 2237 / 2237 | 2201 / 2237 | -0 | 15 / 10 | 5.63 | 0.233 |
-| hihat | noise | 8 | 9231 / 7902 | 9306 / 9882 | -269 | 34 / 35 | 2.96 | 0.257 |
+| hihat | noise | 8 | 9231 / 7902 | 9306 / 9241 | -254 | 34 / 35 | 3.01 | 0.171 |
 | rimshot | tonal | 8 | 1244 / 1247 | 1265 / 1244 | +4 | 5 / 5 | 0.00 | 0.824 |
-| cymbal1 | noise | 7 | 6298 / 6447 | 7125 / 7014 | +40 | 456 / 535 | 2.64 | 0.079 |
-| cymbal2 | noise | 7 | 6483 / 5529 | 6067 / 7134 | -276 | 145 / 155 | 1.71 | 0.222 |
-| tambourine | noise | 8 | 4762 / 4636 | 4028 / 5511 | -47 | 69 / 80 | 3.61 | 0.540 |
+| cymbal1 | noise | 7 | 6298 / 6447 | 7125 / 7088 | +45 | 456 / 505 | 2.61 | 0.067 |
+| cymbal2 | noise | 7 | 6483 / 5529 | 6067 / 7137 | -275 | 145 / 155 | 1.77 | 0.222 |
+| tambourine | noise | 8 | 4762 / 4636 | 4028 / 5053 | -47 | 69 / 80 | 3.65 | 0.159 |
 | guiro | ratchet | 7 | 4191 / 4636 | 5202 / 5408 | +175 | 5 / 5 | 10.39 | 0.209 |
-| quijada | ratchet | 8 | 2937 / 2952 | 2965 / 3034 | +9 | 8 / 10 | 10.86 | 0.328 |
+| quijada | ratchet | 8 | 2937 / 2952 | 2965 / 3034 | +9 | 8 / 10 | 12.01 | 0.327 |
 
 ### Summary
 
-- **Tonal pitch**: apart from the bass, every tonal voice is within 16 cents
-  of the averaged reference takes (small bongo -1, large bongo -16, conga +3,
-  cowbell -5, claves 0, rimshot +4). Against the seven valid bass takes,
-  libpops is about 40 cents flat; the old +3 cents came from the flat `rr0`
-  take. The ratchet voices are +175 cents (guiro) and +9 cents (quijada), but
-  the guiro's peak is a tooth resonance and is not a reliable pitch.
-- **Noise colour**: the energy centroids agree within about 2-9% for Snare 1,
-  Snare 2, Hihat and Cymbal 1. Cymbal 2 and the Tambourine are brighter in
-  libpops by about 18% and 37%.
-- **Envelope**: median distance 3.56 dB. The closest envelopes are Cymbal 2
-  (1.71 dB), Conga (2.23 dB), Cymbal 1 (2.64 dB) and Large Bongo (2.91 dB).
-- **Spectrum**: median L1 distance 0.299. The closest are Conga (0.021),
-  Cymbal 1 (0.079), Cymbal 2 (0.222) and Claves (0.233).
+- **Tonal pitch**: every tonal voice is now within 11 cents of the averaged
+  reference takes (bass -11, small bongo -1, large bongo +1, conga +3,
+  cowbell -5, claves 0, rimshot +4). The bass was retuned from 59 to 60 Hz.
+  The ratchet voices are +175 cents (guiro) and +9 cents (quijada), but the
+  guiro's peak is a tooth resonance and is not a reliable pitch.
+- **Noise color**: the energy centroids agree within about 2% for Snare 1,
+  Snare 2, Hihat and Cymbal 1. Cymbal 2 and the Tambourine are still brighter
+  in libpops, by about 18% and 25%.
+- **Envelope**: median distance 3.52 dB. The closest envelopes are Cymbal 2
+  (1.77 dB), Snare 1 (2.00 dB), Conga (2.23 dB), Cymbal 1 (2.61 dB) and
+  Large Bongo (2.97 dB).
+- **Spectrum**: median L1 distance 0.209. The closest are Conga (0.021),
+  Cymbal 1 (0.067), Bass (0.123), Tambourine (0.159), Snare 1 (0.168),
+  Hihat (0.171) and Large Bongo (0.184).
 
 ### Current discrepancies
 
 - **Snare 2 noise peak**: the reference takes' strongest partial scatters
-  between 3.4 and 4.7 kHz (mean 4179 Hz) and is not present at the same level
-  in libpops (peak 2045 Hz), although the overall centroid matches (5142 vs
-  5250 Hz). The sample has more high-frequency noise energy; libpops is
-  slightly darker.
+  between 3.4 and 4.7 kHz (mean 4179 Hz); libpops now peaks at 4000 Hz and
+  the centroid matches within 2% (5142 vs 5230 Hz). The remaining difference
+  is the broad-band balance: libpops has more 1–4 kHz energy and the sample
+  more 4–8 kHz.
 - **Hihat**: the sample's noise peak is not stable across takes (7175–11647 Hz,
   mean 9231 Hz, and `rr0` is the highest); libpops peaks at 7902 Hz. The
-  centroid is the meaningful figure and is slightly higher in libpops (9882 vs
-  9306 Hz, +6%), so the difference is in the top octave rather than the body.
-- **Cymbal 2 / Tambourine brightness**: the library centroid is higher than
-  the averaged takes by about 1.07 kHz (Cymbal 2, +18%) and 1.48 kHz
-  (Tambourine, +37%), hence their larger spectral L1 distances.
+  centroid is the meaningful figure and now agrees within 1% (9241 vs
+  9306 Hz), so the remaining difference is in the top octave rather than the
+  body.
+- **Cymbal 2 / Tambourine brightness**: the library centroid is still higher
+  than the averaged takes by about 1.07 kHz (Cymbal 2, +18%) and 1.02 kHz
+  (Tambourine, +25%). The Tambourine's spectral distance nevertheless fell
+  from 0.540 to 0.159 after its resonance was narrowed.
 - **Rimshot**: the reference sample is a very short broadband click; the
   library voice is a tuned 1247 Hz stroke. Pitch matches within 4 cents, but
   the spectral shape differs (mean L1 0.824, range 0.713–1.024 over the
@@ -197,69 +202,74 @@ render, so its columns are unchanged.
 - **Cowbell and Claves decay**: T20 is shorter in libpops (35 vs 44 ms averaged
   for the Cowbell, 10 vs 15 ms for the Claves), which shows up as the largest
   envelope distances among the short tonal voices.
-- **Guiro and Quijada envelope**: the 10.4 and 10.9 dB figures are not a
+- **Guiro and Quijada envelope**: the 10.4 and 12.0 dB figures are not a
   like-for-like decay comparison. The reference takes carry their own long
   tails and the single-trigger libpops render uses a fixed 0.3 s Guiro gate;
   the take-to-take spread is 7.8–13.3 dB for the Guiro and 5.7–14.3 dB for the
   Quijada. Both voices are better checked by the pitch and by the pattern gate
-  behaviour below.
+  behavior below.
 
 ## Spectral analysis
 
 This section compares each voice's most typical take with the libpops render.
 The typical take is the valid take closest to the median of the take-to-take
-measurements. Both panels are normalised to their own peak, so only spectral
+measurements. Both panels are normalized to their own peak, so only spectral
 shape and time evolution are comparable, not absolute level. The log-frequency
 axis runs from 40 Hz to 16 kHz; the FFT window is chosen per voice (shorter
 for clicks and ratchets, longer for the bass, conga and cymbals). The
-spectrogram colours are gamma-corrected, so weak partials can look prominent;
+spectrogram colors are gamma-corrected, so weak partials can look prominent;
 the percentages below are shares of the voice's actual energy. `Active length`
 is the time from the onset to −60 dB relative to the peak.
 
 | Voice (take) | Stronger in sample | Stronger in libpops | Time evolution |
 |---|---|---|---|
 | bass (`rr7`) | weak 100–250 Hz harmonics (0.06% vs a trace) | — | active length 0.26 s vs 0.16 s; upper harmonics ring longer |
-| snare1 (`rr5`) | <250 Hz thump (0.36% vs ~0) | 1–2 kHz (6.6% vs 2.7%) and 8–16 kHz (30% vs 22%) | sample 0.75 s vs libpops 0.26 s; long broadband tail in the sample |
-| snare2 (`rr2`) | <250 Hz thump; 4–8 kHz (50% vs 36%) | 1–2 kHz (14% vs 3.8%) and 8–16 kHz (20% vs 15%) | both about 0.6 s; sample's high band decays faster, but its low band persists |
+| snare1 (`rr5`) | <250 Hz thump; 4–8 kHz (53.1% vs 46.8%) | 1–2 kHz (4.1% vs 2.8%) and 2–4 kHz (27.8% vs 20.8%) | both about 0.75 s; the calibrated tail now matches the sample |
+| snare2 (`rr2`) | <250 Hz thump; 4–8 kHz (48.1% vs 39.1%) | 1–2 kHz (9.5% vs 3.0%) and 2–4 kHz (33.9% vs 23.4%) | sample 0.60 s vs libpops 0.54 s; the sample's low band persists |
 | small_bongo (`rr4`) | 4–16 kHz attack, 30–38 dB above libpops | — | sample 0.06 s vs libpops 0.03 s; high-frequency attack gone in about 10 ms |
 | large_bongo (`rr3`) | 1–16 kHz harmonics and <100 Hz body | — | sample 0.16 s vs libpops 0.09 s; upper harmonics decay first |
 | conga (`rr5`) | 0.5–16 kHz harmonic series, 28–36 dB above libpops | — | sample 0.60 s vs libpops 0.23 s; harmonic series persists much longer |
 | cowbell (`rr0`) | <250 Hz body; 4–16 kHz partials, 17–38 dB above libpops | — | sample 0.25 s vs libpops 0.05 s; sample rings, libpops is a short 860 Hz blip |
 | claves (`rr4`) | <250 Hz body and weak high partials | — | sample 0.05 s vs libpops 0.012 s; both short, libpops shorter |
-| hihat (`rr1`) | 4–8 kHz (35% vs 24%) | 8–16 kHz (73% vs 62%) | sample 0.08 s vs libpops 0.05 s; libpops is shorter and brighter |
+| hihat (`rr1`) | 4–8 kHz (34.7% vs 30.7%) | 8–16 kHz (66.3% vs 62.2%) | sample 0.08 s vs libpops 0.05 s; libpops is shorter and slightly brighter |
 | rimshot (`rr5`) | 8–16 kHz (+16 dB) and <100 Hz | 0.25–1 kHz (−7 to −12 dB) | sample 20 ms vs libpops 2 ms; libpops is a near-instantaneous 1–2 kHz click |
-| cymbal1 (`rr3`) | <250 Hz metallic body (0.3% vs 0) | slightly more 2–4 kHz | both about 2 s; sample keeps distinct low-frequency lines, libpops is more diffuse |
+| cymbal1 (`rr3`) | <250 Hz metallic body | 4–8 kHz (68.4% vs 63.3%) and 8–16 kHz (26.7% vs 24.3%) | sample 2.0 s vs libpops 1.47 s; sample keeps distinct low-frequency lines, libpops is more diffuse |
 | cymbal2 (`rr5`) | <250 Hz body (0.6% vs 0) | slightly more 8–16 kHz | both about 0.6 s; libpops is high-frequency dominated |
-| tambourine (`rr7`) | 4–8 kHz (95% vs 90%) and a long body tail | 8–16 kHz (8% vs 3%) | sample 1.17 s vs libpops 0.14 s; libpops is a short bright burst |
+| tambourine (`rr7`) | a large low-frequency body and a long tail | 4–8 kHz (94.4% vs 60.7%) | sample 1.17 s vs libpops 0.14 s; libpops is a short, narrowly resonant burst |
 | guiro (`rr2`) | <500 Hz body and 2–4 kHz | slightly more 4–8 kHz | sample ratchet runs 1.07 s; the library gate stops at 0.29 s |
 | quijada (`rr2`) | 1–2 kHz and 4–8 kHz | 100–250 Hz and 8–16 kHz | sample 2.07 s vs libpops 1.10 s; the library tail stops about halfway |
 
 ### Overall observations
 
-- **Tonal and body resonances**: the samples carry a dense family of upper
-  harmonics that libpops largely lacks. This is most visible on the Cowbell,
-  Claves, Conga and both Bongos: the sample shows a comb of lines up to 16 kHz
-  while libpops is mostly the fundamental plus the first few harmonics. The
-  integrated spectral distance can still look small for the Conga (L1 0.021)
-  because the fundamental dominates the energy, even though the weak upper
-  series is very different.
-- **Noise voices**: Snare 1 and Snare 2 have a low-frequency thump below
-  250 Hz that libpops does not reproduce, and their mid/high balance is
-  different: the sample has more 4–8 kHz on Snare 2, while libpops has more
-  1–2 kHz. Hihat and Tambourine differ mainly above 8 kHz; libpops is the
-  brighter of the two.
-- **Decay and tails**: at the −60 dB point, many libpops voices stop much
-  earlier than the sample: Snare 1 (0.26 vs 0.75 s), Conga (0.23 vs 0.60 s),
-  Cowbell (0.05 vs 0.25 s), Claves (0.012 vs 0.05 s), Tambourine (0.14 vs
-  1.17 s), Quijada (1.10 vs 2.07 s). Cymbal 1 and Cymbal 2 are the exception,
-  with similar active lengths. Some of the sample tail may be recording noise
-  rather than the instrument, but it is part of what the reference sounds like.
+- **Tonal and body resonances**: the samples still carry a dense family of
+  upper harmonics that libpops largely lacks. This is most visible on the
+  Cowbell, Claves, Conga and both Bongos: the sample shows a comb of lines up
+  to 16 kHz while libpops is mostly the fundamental plus the first few
+  harmonics. Retuning the bass and Large Bongo aligned their fundamentals and
+  cut their spectral distances sharply (0.259→0.123 and 0.618→0.184), but the
+  weak upper series is still missing. The integrated spectral distance can
+  still look small for the Conga (L1 0.021) because the fundamental dominates
+  the energy.
+- **Noise voices**: Snare 1 and Snare 2 still have a low-frequency thump below
+  250 Hz that libpops does not reproduce. Their mid/high balance is closer:
+  the sample still has more 4–8 kHz on both snares, while libpops has more
+  1–4 kHz. Hihat and Tambourine differ mainly above 8 kHz; libpops is the
+  brighter of the two, although the Hihat centroid now agrees within 1%.
+- **Decay and tails**: at the −60 dB point, several libpops voices still stop
+  earlier than the sample: Conga (0.23 vs 0.60 s), Cowbell (0.05 vs 0.25 s),
+  Claves (0.012 vs 0.05 s), Tambourine (0.14 vs 1.17 s) and Quijada (1.10 vs
+  2.07 s). Snare 1 now matches (0.74 vs 0.75 s), Cymbal 2 is close (0.63 vs
+  0.60 s), and Cymbal 1 is intentionally shorter (1.47 vs 2.0 s). The output
+  stage gates below about −78 dBFS, so the final 16-bit quantization floor is
+  no longer counted as part of a tail. Some of the sample tail may be
+  recording noise rather than the instrument, but it is part of what the
+  reference sounds like.
 - **Guiro and Quijada**: their time evolution is not a like-for-like
   comparison. The sample is a full one-shot (about 1.1 s for the Guiro and
   2.1 s for the Quijada), while the library render uses the sequencer's 0.3 s
   Guiro gate and a shorter Quijada tail, so the libpops sheet stops about
   halfway through the sample in both cases.
-- **Level caveat**: the panels are peak-normalised independently, so a voice
+- **Level caveat**: the panels are peak-normalized independently, so a voice
   that is much quieter in the sample but otherwise identical would still look
   similar. The differences above are in spectral shape and timing, not in
   absolute output level.
@@ -407,7 +417,7 @@ its Beguine grid are the ones being checked.
   reference differences or edits in the demo sequences.
 - The reference Guiro Short/Long split has no direct libpops equivalent; the
   library models one gated Guiro voice. The pattern check therefore compares
-  gate openings, which is the behaviour the sequencer actually implements.
+  gate openings, which is the behavior the sequencer actually implements.
 - The sound distances are measured against a recording with its own noise
   floor, room and any processing in the sample pack. They are useful for
   relative comparisons between voices, not as an absolute fidelity figure.

@@ -60,12 +60,12 @@ struct mp7_voice_config {
  * and the decay/tail shape of a few noise voices, which moved their output
  * level as well as their timbre. These trims restore the 0.6.1 loudness
  * while keeping the new shapes, measured as the RMS of a single hit over
- * its full tail. Only the three voices that moved the most carry a trim;
- * every other instrument stays at unity. */
+ * its full tail. Only the voices that moved the most carry a trim; every
+ * other instrument stays at unity. */
 static const int32_t voice_trim_q16[POPS_INSTR_COUNT] = {
     POPS_Q16_ONE,   /* Bass */
-    POPS_Q16_ONE,   /* Snare 1 */
-    44815,          /* Snare 2: -3.3 dB */
+    47283,          /* Snare 1: -2.8 dB */
+    33662,          /* Snare 2: -5.8 dB */
     POPS_Q16_ONE,   /* Small Bongo */
     POPS_Q16_ONE,   /* Large Bongo */
     POPS_Q16_ONE,   /* Conga */
@@ -75,22 +75,22 @@ static const int32_t voice_trim_q16[POPS_INSTR_COUNT] = {
     POPS_Q16_ONE,   /* Rimshot */
     12308,          /* Cymbal 1: -14.5 dB */
     14253,          /* Cymbal 2: -13.3 dB */
-    POPS_Q16_ONE,   /* Tambourine */
+    45564,          /* Tambourine: -3.2 dB */
     POPS_Q16_ONE,   /* Guiro */
     POPS_Q16_ONE    /* Quijada */
 };
 
 static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
     /* Bass */
-    { MP7_ENGINE_SINE_AD  ,       59u,    0u,  0u,       0u,  1000u, 170000u,    0u,    0u,    0u,     0,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,       60u,    0u,  0u,       0u,  1000u, 170000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Snare 1 */
-    { MP7_ENGINE_NOISE    , SNARE1_BP,    0u,  0u,     800u,  1000u, 280000u,    0u,    0u,  102u,     0, 32768,     0 },
+    { MP7_ENGINE_NOISE    , SNARE1_BP,    0u,  0u,     800u,  1000u, 280000u, 950000u,    0u,  180u,     0, 32768,  3000 },
     /* Snare 2 */
-    { MP7_ENGINE_NOISE    , SNARE2_BP,    0u,  0u, SNARE2_HP, 3000u, 160000u, 850000u,    0u,  103u,     0,  8192,  2764 },
+    { MP7_ENGINE_NOISE    , SNARE2_BP,    0u,  0u, SNARE2_HP, 2000u, 136000u, 722500u,    0u,  160u,     0,  8192,  2000 },
     /* Small Bongo */
     { MP7_ENGINE_SINE_AD  ,      625u,    0u,  0u,       0u,  1000u,  35000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Large Bongo */
-    { MP7_ENGINE_SINE_AD  ,      400u,    0u,  0u,       0u,  1000u,  92000u,    0u,    0u,    0u,     0,     0,     0 },
+    { MP7_ENGINE_SINE_AD  ,      404u,    0u,  0u,       0u,  1000u,  92000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Conga */
     { MP7_ENGINE_SINE_AD  ,      195u,    0u,  0u,       0u,  1000u, 250000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Cowbell */
@@ -102,11 +102,11 @@ static const struct mp7_voice_config voice_config[POPS_INSTR_COUNT] = {
     /* Rimshot */
     { MP7_ENGINE_SINE_AD  ,     1247u,    0u,  0u,       0u,  1000u,   1000u,    0u,    0u,    0u,     0,     0,     0 },
     /* Cymbal 1 */
-    { MP7_ENGINE_NOISE    ,     6200u,    0u,  0u,   CYM1_HP,  1000u, 720000u, 2170000u,    0u,  410u,     0,     0,  8250 },
+    { MP7_ENGINE_NOISE    ,     6200u,    0u,  0u,   CYM1_HP,  1000u, 720000u, 1700000u,    0u,  410u,     0,     0,  7000 },
     /* Cymbal 2 */
     { MP7_ENGINE_NOISE    ,     6400u,    0u,  0u,   CYM2_HP,  1000u, 200000u,  725000u,    0u,  409u,     0,     0,  7825 },
     /* Tambourine */
-    { MP7_ENGINE_NOISE    ,     4600u,    0u,  0u,    6600u, 20000u, 130000u,    0u,    0u, 2560u,     0,     0,     0 },
+    { MP7_ENGINE_NOISE    ,     4600u,    0u,  0u,    6600u, 20000u, 130000u,    0u,    0u, 6144u,     0,     0,     0 },
     /* Guiro: each tooth is one crisp stroke - a tick into the resonator
      * plus a low noise bed - the way the reference scrape reads. */
     { MP7_ENGINE_GUIRO    ,     4544u,    0u, 76u,  1600u,   1000u,            500u,    350u,  600u,  200u,     0,     0,     0 },

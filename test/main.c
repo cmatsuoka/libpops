@@ -2199,7 +2199,7 @@ static int command_user(void)
                 fail("doubling the Cymbal decay did not double its tone decay");
             }
             if (ctx->voices[POPS_INSTR_CYMBAL_1].tail_env.decay_coef !=
-                pops_env_coef_us(4340000u, sample_rate)) {
+                pops_env_coef_us(3400000u, sample_rate)) {
                 fail("doubling the Cymbal decay did not double its sweep tail");
             }
         }
@@ -2260,14 +2260,14 @@ static int command_user(void)
             struct pops_osc osc;
             unsigned int default_body;
 
-            pops_osc_set_freq(&osc, 59u, sample_rate);
+            pops_osc_set_freq(&osc, 60u, sample_rate);
             default_body = ctx->voices[POPS_INSTR_BASS].body_osc.inc;
             if (default_body != osc.inc) {
                 fail("the 1.0 tuning did not leave the Bass at its factory pitch");
             }
 
             pops_set_instr_tune(ctx, POPS_INSTR_BASS, 2 * POPS_Q16_ONE);
-            pops_osc_set_freq(&osc, 118u, sample_rate);
+            pops_osc_set_freq(&osc, 120u, sample_rate);
             if (ctx->voices[POPS_INSTR_BASS].body_osc.inc != osc.inc) {
                 fail("the doubled tuning did not move the Bass an octave up");
             }
@@ -2335,14 +2335,14 @@ static int command_user(void)
 
         /* The noise voices have no oscillator: the tuning scales the
          * band-pass centre, composed with the cut-off, and moves the
-         * high-pass with it. The 102, 256 and 410 resonances mirror the
+         * high-pass with it. The 180, 256 and 410 resonances mirror the
          * Snare 1, Hihat and Cymbal 1 rows of the voice table. */
         mp7_init(ctx, sample_rate);
         {
             struct pops_biquad oracle;
 
             pops_set_instr_tune(ctx, POPS_INSTR_SNARE_1, 2 * POPS_Q16_ONE);
-            pops_biquad_set_bandpass(&oracle, 7252u, 102u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 8000u, 180u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_SNARE_1].bandpass,
                                      &oracle)) {
                 fail("the doubled tuning did not move the Snare 1 band-pass up");
@@ -2351,7 +2351,7 @@ static int command_user(void)
             /* A later cut-off composes with the tuning: 5500 Hz at 2.0 is
              * the centre 11000 Hz is at 1.0. */
             pops_set_instr_cutoff(ctx, POPS_INSTR_SNARE_1, 5500u);
-            pops_biquad_set_bandpass(&oracle, 11000u, 102u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 11000u, 180u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_SNARE_1].bandpass,
                                      &oracle)) {
                 fail("the cut-off did not compose with the tuning multiplier");
@@ -2378,7 +2378,7 @@ static int command_user(void)
             }
 
             pops_set_instr_tune(ctx, POPS_INSTR_HIHAT, POPS_Q16_ONE / 2);
-            pops_biquad_set_bandpass(&oracle, 5000u, 256u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 4500u, 256u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_HIHAT].bandpass,
                                      &oracle)) {
                 fail("the halved tuning did not move the Hihat band-pass down");
@@ -2396,7 +2396,7 @@ static int command_user(void)
             /* The high-passes follow the tuning as well, so the whole
              * voice transposes. The Cymbal's factory corner sits well
              * below its band-pass and the Tambourine's above its own. */
-            pops_biquad_set_highpass_coeffs(&oracle, 900u, sample_rate);
+            pops_biquad_set_highpass_coeffs(&oracle, 1250u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_CYMBAL_1].highpass,
                                      &oracle)) {
                 fail("the halved tuning did not move the Cymbal high-pass down");
@@ -2429,7 +2429,7 @@ static int command_user(void)
                                      &oracle)) {
                 fail("the halved tuning did not move the Tambourine high-pass down");
             }
-            pops_biquad_set_bandpass(&oracle, 2300u, 2560u, sample_rate);
+            pops_biquad_set_bandpass(&oracle, 2300u, 6144u, sample_rate);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_TAMBOURINE].bandpass,
                                      &oracle)) {
                 fail("the halved tuning did not move the Tambourine band-pass down");
@@ -2457,7 +2457,7 @@ static int command_user(void)
                                      &oracle)) {
                 fail("the doubled Tambourine high-pass was not limited to the rate");
             }
-            pops_biquad_set_bandpass(&oracle, 9200u, 2560u, 32000u);
+            pops_biquad_set_bandpass(&oracle, 9200u, 6144u, 32000u);
             if (!biquad_coeffs_match(&ctx->voices[POPS_INSTR_TAMBOURINE].bandpass,
                                      &oracle)) {
                 fail("the doubled tuning did not move the Tambourine band-pass up");
@@ -2472,7 +2472,7 @@ static int command_user(void)
 
             pops_set_instr_tune(ctx, POPS_INSTR_BASS, 2 * POPS_Q16_ONE);
             pops_set_sample_rate(ctx, 32000u);
-            pops_osc_set_freq(&osc, 118u, 32000u);
+            pops_osc_set_freq(&osc, 120u, 32000u);
             if (ctx->voices[POPS_INSTR_BASS].body_osc.inc != osc.inc) {
                 fail("a sample-rate change lost the tuning multiplier");
             }

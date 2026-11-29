@@ -21,6 +21,8 @@
  * headroom for a host that wants a voice louder than the original unit. */
 #define POPS_INSTR_GAIN_MAX_Q16 (2 * POPS_Q16_ONE)
 
+#define POPS_OUTPUT_SILENCE_Q31 (4 * 65536)
+
 static int32_t balance_gain(int32_t b, unsigned int group)
 {
     const int right = (b >= POPS_Q16_ONE / 2);
@@ -142,6 +144,12 @@ int64_t pops_mixer_pan_right(int64_t sample_q31, int32_t pan_q16)
 int16_t pops_mixer_to_q15(int64_t sum_q31, int32_t panel_volume_q16)
 {
     int64_t scaled = (sum_q31 * (int64_t)panel_volume_q16 + ((int64_t)1 << 16)) >> 17;
+    int32_t value = pops_sat_i64_to_i32(scaled);
 
-    return (int16_t)pops_q31_to_q15(pops_sat_i64_to_i32(scaled));
+    if ((value > -POPS_OUTPUT_SILENCE_Q31) &&
+        (value < POPS_OUTPUT_SILENCE_Q31)) {
+        value = 0;
+    }
+
+    return (int16_t)pops_q31_to_q15(value);
 }

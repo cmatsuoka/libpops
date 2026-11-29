@@ -217,12 +217,12 @@ struct mp7_user_slot {
  * the two Cymbals, whose high-pass the extended build exposes. The voice
  * table below uses the same names, so the table and the defaults cannot
  * drift apart. */
-#define MP7_SNARE1_BANDPASS_HZ 3626u
-#define MP7_SNARE2_BANDPASS_HZ 2400u
+#define MP7_SNARE1_BANDPASS_HZ 4000u
+#define MP7_SNARE2_BANDPASS_HZ 3000u
 #define MP7_SNARE2_HIGHPASS_HZ   900u
-#define MP7_HIHAT_BANDPASS_HZ  10000u
+#define MP7_HIHAT_BANDPASS_HZ   9000u
 #define MP7_HIHAT_HIGHPASS_HZ   500u
-#define MP7_CYMBAL1_HIGHPASS_HZ 1800u
+#define MP7_CYMBAL1_HIGHPASS_HZ 2500u
 #define MP7_CYMBAL2_HIGHPASS_HZ 1400u
 
 #ifdef LIBPOPS_EXTRA

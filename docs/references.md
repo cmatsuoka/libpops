@@ -18,7 +18,7 @@
   `Minipops7-2.jpg` is the "MP-7 OVER-ALL CIRCUIT DIAGRAM" with the voice
   filters and levels, the PRE OUT/balance/mixer network, the rhythm-selector
   matrix and the Start/Stop wiring. These corroborate the panel topology and
-  the per-voice band-pass centres (for example 5.6 kHz Cymbal 1, 5.5 kHz
+  the per-voice band-pass centers (for example 5.6 kHz Cymbal 1, 5.5 kHz
   Hihat, 4.6 kHz Tambourine) used by the synthesis model.
 - **electro-music.org DIY forum, "Korg Mini Pops 7 percussion module"** —
   <https://electro-music.org/forum/topic-35600.html> (page 2:
