@@ -204,6 +204,66 @@ render, so its columns are unchanged.
   Quijada. Both voices are better checked by the pitch and by the pattern gate
   behaviour below.
 
+## Spectral analysis
+
+This section compares each voice's most typical take with the libpops render.
+The typical take is the valid take closest to the median of the take-to-take
+measurements. Both panels are normalised to their own peak, so only spectral
+shape and time evolution are comparable, not absolute level. The log-frequency
+axis runs from 40 Hz to 16 kHz; the FFT window is chosen per voice (shorter
+for clicks and ratchets, longer for the bass, conga and cymbals). The
+spectrogram colours are gamma-corrected, so weak partials can look prominent;
+the percentages below are shares of the voice's actual energy. `Active length`
+is the time from the onset to −60 dB relative to the peak.
+
+| Voice (take) | Stronger in sample | Stronger in libpops | Time evolution |
+|---|---|---|---|
+| bass (`rr7`) | weak 100–250 Hz harmonics (0.06% vs a trace) | — | active length 0.26 s vs 0.16 s; upper harmonics ring longer |
+| snare1 (`rr5`) | <250 Hz thump (0.36% vs ~0) | 1–2 kHz (6.6% vs 2.7%) and 8–16 kHz (30% vs 22%) | sample 0.75 s vs libpops 0.26 s; long broadband tail in the sample |
+| snare2 (`rr2`) | <250 Hz thump; 4–8 kHz (50% vs 36%) | 1–2 kHz (14% vs 3.8%) and 8–16 kHz (20% vs 15%) | both about 0.6 s; sample's high band decays faster, but its low band persists |
+| small_bongo (`rr4`) | 4–16 kHz attack, 30–38 dB above libpops | — | sample 0.06 s vs libpops 0.03 s; high-frequency attack gone in about 10 ms |
+| large_bongo (`rr3`) | 1–16 kHz harmonics and <100 Hz body | — | sample 0.16 s vs libpops 0.09 s; upper harmonics decay first |
+| conga (`rr5`) | 0.5–16 kHz harmonic series, 28–36 dB above libpops | — | sample 0.60 s vs libpops 0.23 s; harmonic series persists much longer |
+| cowbell (`rr0`) | <250 Hz body; 4–16 kHz partials, 17–38 dB above libpops | — | sample 0.25 s vs libpops 0.05 s; sample rings, libpops is a short 860 Hz blip |
+| claves (`rr4`) | <250 Hz body and weak high partials | — | sample 0.05 s vs libpops 0.012 s; both short, libpops shorter |
+| hihat (`rr1`) | 4–8 kHz (35% vs 24%) | 8–16 kHz (73% vs 62%) | sample 0.08 s vs libpops 0.05 s; libpops is shorter and brighter |
+| rimshot (`rr5`) | 8–16 kHz (+16 dB) and <100 Hz | 0.25–1 kHz (−7 to −12 dB) | sample 20 ms vs libpops 2 ms; libpops is a near-instantaneous 1–2 kHz click |
+| cymbal1 (`rr3`) | <250 Hz metallic body (0.3% vs 0) | slightly more 2–4 kHz | both about 2 s; sample keeps distinct low-frequency lines, libpops is more diffuse |
+| cymbal2 (`rr5`) | <250 Hz body (0.6% vs 0) | slightly more 8–16 kHz | both about 0.6 s; libpops is high-frequency dominated |
+| tambourine (`rr7`) | 4–8 kHz (95% vs 90%) and a long body tail | 8–16 kHz (8% vs 3%) | sample 1.17 s vs libpops 0.14 s; libpops is a short bright burst |
+| guiro (`rr2`) | <500 Hz body and 2–4 kHz | slightly more 4–8 kHz | sample ratchet runs 1.07 s; the library gate stops at 0.29 s |
+| quijada (`rr2`) | 1–2 kHz and 4–8 kHz | 100–250 Hz and 8–16 kHz | sample 2.07 s vs libpops 1.10 s; the library tail stops about halfway |
+
+### Overall observations
+
+- **Tonal and body resonances**: the samples carry a dense family of upper
+  harmonics that libpops largely lacks. This is most visible on the Cowbell,
+  Claves, Conga and both Bongos: the sample shows a comb of lines up to 16 kHz
+  while libpops is mostly the fundamental plus the first few harmonics. The
+  integrated spectral distance can still look small for the Conga (L1 0.021)
+  because the fundamental dominates the energy, even though the weak upper
+  series is very different.
+- **Noise voices**: Snare 1 and Snare 2 have a low-frequency thump below
+  250 Hz that libpops does not reproduce, and their mid/high balance is
+  different: the sample has more 4–8 kHz on Snare 2, while libpops has more
+  1–2 kHz. Hihat and Tambourine differ mainly above 8 kHz; libpops is the
+  brighter of the two.
+- **Decay and tails**: at the −60 dB point, many libpops voices stop much
+  earlier than the sample: Snare 1 (0.26 vs 0.75 s), Conga (0.23 vs 0.60 s),
+  Cowbell (0.05 vs 0.25 s), Claves (0.012 vs 0.05 s), Tambourine (0.14 vs
+  1.17 s), Quijada (1.10 vs 2.07 s). Cymbal 1 and Cymbal 2 are the exception,
+  with similar active lengths. Some of the sample tail may be recording noise
+  rather than the instrument, but it is part of what the reference sounds like.
+- **Guiro and Quijada**: their time evolution is not a like-for-like
+  comparison. The sample is a full one-shot (about 1.1 s for the Guiro and
+  2.1 s for the Quijada), while the library render uses the sequencer's 0.3 s
+  Guiro gate and a shorter Quijada tail, so the libpops sheet stops about
+  halfway through the sample in both cases.
+- **Level caveat**: the panels are peak-normalised independently, so a voice
+  that is much quieter in the sample but otherwise identical would still look
+  similar. The differences above are in spectral shape and timing, not in
+  absolute output level.
+
 ## Pattern results
 
 ### Forgotten Keys MIDI pattern comparison
