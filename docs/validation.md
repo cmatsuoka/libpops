@@ -225,25 +225,34 @@ the percentages below are shares of the voice's actual energy. `Active length`
 is the time from the onset to −60 dB relative to the peak.
 [Spectrograms](all_instruments.jpg) for the full set of instruments are
 available. Note that the reference samples may contain analog noise and
-recording artifacts.
+recording artifacts; the entries marked † are the ones that could be artifacts
+rather than instrument content (see below the table).
 
 | Voice (take) | Stronger in sample | Stronger in libpops | Time evolution |
 |---|---|---|---|
 | bass (`rr7`) | weak 100–250 Hz harmonics (0.06% vs a trace) | — | active length 0.26 s vs 0.16 s; upper harmonics ring longer |
-| snare1 (`rr5`) | <250 Hz thump; 4–8 kHz (53.1% vs 46.8%) | 1–2 kHz (4.1% vs 2.8%) and 2–4 kHz (27.8% vs 20.8%) | both about 0.75 s; the calibrated tail now matches the sample |
-| snare2 (`rr2`) | <250 Hz thump; 4–8 kHz (48.1% vs 39.1%) | 1–2 kHz (9.5% vs 3.0%) and 2–4 kHz (33.9% vs 23.4%) | sample 0.60 s vs libpops 0.54 s; the sample's low band persists |
+| snare1 (`rr5`) | <250 Hz thump†; 4–8 kHz (53.1% vs 46.8%) | 1–2 kHz (4.1% vs 2.8%) and 2–4 kHz (27.8% vs 20.8%) | both about 0.75 s; the calibrated tail now matches the sample |
+| snare2 (`rr2`) | <250 Hz thump†; 4–8 kHz (48.1% vs 39.1%) | 1–2 kHz (9.5% vs 3.0%) and 2–4 kHz (33.9% vs 23.4%) | sample 0.60 s vs libpops 0.54 s; the sample's low band persists |
 | small_bongo (`rr4`) | 4–16 kHz attack, 30–38 dB above libpops | — | sample 0.06 s vs libpops 0.03 s; high-frequency attack gone in about 10 ms |
-| large_bongo (`rr3`) | 1–16 kHz harmonics and <100 Hz body | — | sample 0.16 s vs libpops 0.09 s; upper harmonics decay first |
+| large_bongo (`rr3`) | 1–16 kHz harmonics and <100 Hz body† | — | sample 0.16 s vs libpops 0.09 s; upper harmonics decay first |
 | conga (`rr5`) | 0.5–16 kHz harmonic series, 28–36 dB above libpops | — | sample 0.60 s vs libpops 0.23 s; harmonic series persists much longer |
-| cowbell (`rr0`) | <250 Hz body (24% of energy vs 0) and the broadband strike; 4–16 kHz partials still above libpops | the 4868 Hz short mode is now present (level 2 ×4) | sample 0.25 s vs libpops 0.08 s; both carry the 862 Hz ring at matching decay, libpops cannot make the strike's first 6 ms |
-| claves (`rr4`) | <250 Hz body and weak high partials | — | sample 0.05 s vs libpops 0.012 s; both short, libpops shorter |
+| cowbell (`rr0`) | <250 Hz body† (24% of energy vs 0) and the broadband strike; 4–16 kHz partials still above libpops | the 4868 Hz short mode is now present (level 2 ×4) | sample 0.25 s vs libpops 0.08 s; both carry the 862 Hz ring at matching decay, libpops cannot make the strike's first 6 ms |
+| claves (`rr4`) | <250 Hz body† and weak high partials | — | sample 0.05 s vs libpops 0.012 s; both short, libpops shorter |
 | hihat (`rr1`) | 4–8 kHz (34.7% vs 30.7%) | 8–16 kHz (66.3% vs 62.2%) | sample 0.08 s vs libpops 0.05 s; libpops is shorter and slightly brighter |
-| rimshot (`rr5`) | 8–16 kHz (+16 dB) and <100 Hz | 0.25–1 kHz (−7 to −12 dB) | sample 20 ms vs libpops 2 ms; libpops is a near-instantaneous 1–2 kHz click |
-| cymbal1 (`rr3`) | <250 Hz metallic body | 4–8 kHz (68.4% vs 63.3%) and 8–16 kHz (26.7% vs 24.3%) | sample 2.0 s vs libpops 1.47 s; sample keeps distinct low-frequency lines, libpops is more diffuse |
-| cymbal2 (`rr5`) | <250 Hz body (0.6% vs 0) | slightly more 8–16 kHz | both about 0.6 s; libpops is high-frequency dominated |
-| tambourine (`rr7`) | a large low-frequency body and a long tail | 4–8 kHz (94.4% vs 60.7%) | sample 1.17 s vs libpops 0.14 s; libpops is a short, narrowly resonant burst |
-| guiro (`rr2`) | <500 Hz body and 2–4 kHz | slightly more 4–8 kHz | sample ratchet runs 1.07 s; the library gate stops at 0.29 s |
+| rimshot (`rr5`) | 8–16 kHz (+16 dB) and <100 Hz† | 0.25–1 kHz (−7 to −12 dB) | sample 20 ms vs libpops 2 ms; libpops is a near-instantaneous 1–2 kHz click |
+| cymbal1 (`rr3`) | <250 Hz metallic body† | 4–8 kHz (68.4% vs 63.3%) and 8–16 kHz (26.7% vs 24.3%) | sample 2.0 s vs libpops 1.47 s; sample keeps distinct low-frequency lines, libpops is more diffuse |
+| cymbal2 (`rr5`) | <250 Hz body† (0.6% vs 0) | slightly more 8–16 kHz | both about 0.6 s; libpops is high-frequency dominated |
+| tambourine (`rr7`) | a large low-frequency body† and a long tail† | 4–8 kHz (94.4% vs 60.7%) | sample 1.17 s vs libpops 0.14 s; libpops is a short, narrowly resonant burst |
+| guiro (`rr2`) | <500 Hz body† and 2–4 kHz | slightly more 4–8 kHz | sample ratchet runs 1.07 s; the library gate stops at 0.29 s |
 | quijada (`rr2`) | 1–2 kHz and 4–8 kHz | 100–250 Hz and 8–16 kHz | sample 2.07 s vs libpops 1.10 s; the library tail stops about halfway |
+
+**† Possible recording artifacts.** The sample pack was recorded from a live
+unit, so not every "stronger in sample" element is instrument content. The
+samples' 40–150 Hz energy at the −40…−55 dBFS level may be recorder drift and
+mains leakage rather than sound. The sub-250 Hz thump on both Snares,
+the sub-250 Hz body on the Cowbell, Claves, Cymbal 1/2 and Tambourine,
+the sub-100 Hz body on the Large Bongo and Rimshot, and the sub-500 Hz body
+on the Guiro all sit at least partly in, or border, that drift/mains band.
 
 ### Overall observations
 
