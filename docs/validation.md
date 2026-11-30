@@ -42,8 +42,8 @@ comparison:
 | Sound | MIDI note | Sound | MIDI note |
 |---|---:|---|---:|
 | Bass/Kick | 36 | Quijada | 58 |
-| Rimshot | 37 | Bongo high (Small Bongo) | 60 |
-| Snare 2 | 38 | Bongo low (Large Bongo) | 61 |
+| Rimshot | 37 | Small Bongo | 60 |
+| Snare 2 | 38 | Large Bongo | 61 |
 | Snare 1 | 40 | Conga | 64 |
 | Hi-Hat | 42 | Guiro Short | 73 |
 | Cymbal 1 | 49 | Guiro Long | 74 |

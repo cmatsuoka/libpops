@@ -55,11 +55,11 @@ envelope uses a variant that stops at the top and holds until released.
 
 ```text
 value
-  1.0 |      ,-.
-      |    ,'   `-.
-      |  ,'       `-.
-  0.0 |/'           `-.._        (attack -> decay -> idle)
-      +---------------------> time
+  1.0 │      ,-.
+      │    ,'   `-.
+      │  ,'       `-.
+  0.0 │/'           `-.._        (attack -> decay -> idle)
+      └─────────────────────→ time
 ```
 
 ### Biquad
