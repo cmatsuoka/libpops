@@ -47,7 +47,7 @@
  *      while pops_create_context() and the shared sine table allocate. The
  *      heap is zeroed at boot, the context is created once, and the firmware
  *      never returns from app_main(), so free() is a no-op. 16 KiB holds the
- *      8 KiB sine table and the ~4 KiB context.
+ *      2 KiB sine table and the ~4 KiB context.
  *
  *   3. Compiler helpers for 64-bit division. The JieLi toolchain links no
  *      libgcc, and libpops's setup path divides 64-bit values. __divdi3(),
@@ -73,8 +73,8 @@
  *   MASTER          volume (Dinghy's platform applies it after app_audio())
  *
  * The keys only select rhythms; individual instruments are triggered by
- * USB-MIDI in, which uses the library's fixed note map. The app does not send
- * MIDI.
+ * USB-MIDI in, through this example's own note map (the library leaves MIDI
+ * mapping to the application). The app does not send MIDI.
  * Settings are saved when the transport is stopped, no key is held, nothing
  * has changed for 2 s and no trigger has sounded for 4 s; a flash erase stalls
  * the audio, so there is nothing to save while playing.
@@ -453,7 +453,7 @@ static void app_save_settings(void)
     app_dirty = 0;
 }
 
-/* ---- MIDI note map (the library's fixed factory map) */
+/* ---- MIDI note map (this example's own; the library maps no notes) */
 
 static int app_midi_instr(uint8_t note)
 {
